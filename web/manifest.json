@@ -1,11 +1,11 @@
 {
-    "name": "handy",
-    "short_name": "handy",
+    "name": "Handy",
+    "short_name": "Handy",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#F2F4F1",
+    "theme_color": "#1E5B4F",
+    "description": "Book local pros, pay safely, chat in real time.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
