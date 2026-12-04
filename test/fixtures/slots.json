@@ -1,0 +1,78 @@
+{
+  "_comment": "Shared by test/domain/slot_engine_test.dart and functions/test/slots.test.ts. Expected values are worked out by hand: Chicago is UTC-6 in December; New York is UTC-5 (EST) and UTC-4 (EDT); Kathmandu is UTC+5:45.",
+  "rules": { "stepMinutes": 30, "minNoticeMinutes": 120, "horizonDays": 7 },
+  "cases": [
+    {
+      "name": "weekday hours become UTC instants",
+      "timeZone": "America/Chicago",
+      "weeklyHours": { "1": [{ "start": 540, "end": 720 }] },
+      "durationMinutes": 60,
+      "now": "2026-12-04T12:00:00Z",
+      "busy": [],
+      "expected": ["2026-12-07T15:00:00Z", "2026-12-07T15:30:00Z", "2026-12-07T16:00:00Z", "2026-12-07T16:30:00Z", "2026-12-07T17:00:00Z"]
+    },
+    {
+      "name": "existing bookings block overlapping slots but not adjacent ones",
+      "timeZone": "America/Chicago",
+      "weeklyHours": { "1": [{ "start": 540, "end": 720 }] },
+      "durationMinutes": 60,
+      "now": "2026-12-04T12:00:00Z",
+      "busy": [["2026-12-07T15:30:00Z", "2026-12-07T16:30:00Z"]],
+      "expected": ["2026-12-07T16:30:00Z", "2026-12-07T17:00:00Z"]
+    },
+    {
+      "name": "minimum notice and the 7-day horizon",
+      "timeZone": "America/Chicago",
+      "weeklyHours": { "1": [{ "start": 540, "end": 720 }] },
+      "durationMinutes": 60,
+      "now": "2026-12-07T13:30:00Z",
+      "busy": [],
+      "expected": ["2026-12-07T15:30:00Z", "2026-12-07T16:00:00Z", "2026-12-07T16:30:00Z", "2026-12-07T17:00:00Z"]
+    },
+    {
+      "name": "spring forward: start times that do not exist are skipped",
+      "timeZone": "America/New_York",
+      "weeklyHours": { "7": [{ "start": 60, "end": 240 }] },
+      "durationMinutes": 60,
+      "now": "2027-03-10T12:00:00Z",
+      "busy": [],
+      "expected": ["2027-03-14T06:00:00Z", "2027-03-14T06:30:00Z", "2027-03-14T07:00:00Z"]
+    },
+    {
+      "name": "fall back: wall-clock hours after the change use the new offset",
+      "timeZone": "America/New_York",
+      "weeklyHours": { "7": [{ "start": 120, "end": 240 }] },
+      "durationMinutes": 60,
+      "now": "2026-10-28T12:00:00Z",
+      "busy": [],
+      "expected": ["2026-11-01T07:00:00Z", "2026-11-01T07:30:00Z", "2026-11-01T08:00:00Z"]
+    },
+    {
+      "name": "a job across the fall-back change ends inside the range in local time",
+      "timeZone": "America/New_York",
+      "weeklyHours": { "7": [{ "start": 0, "end": 120 }] },
+      "durationMinutes": 120,
+      "now": "2026-10-28T12:00:00Z",
+      "busy": [],
+      "expected": ["2026-11-01T04:00:00Z"]
+    },
+    {
+      "name": "zones offset by 45 minutes",
+      "timeZone": "Asia/Kathmandu",
+      "weeklyHours": { "6": [{ "start": 600, "end": 660 }] },
+      "durationMinutes": 30,
+      "now": "2026-12-04T00:00:00Z",
+      "busy": [],
+      "expected": ["2026-12-05T04:15:00Z", "2026-12-05T04:45:00Z"]
+    },
+    {
+      "name": "time off removes the whole day",
+      "timeZone": "America/Chicago",
+      "weeklyHours": { "1": [{ "start": 540, "end": 720 }] },
+      "durationMinutes": 60,
+      "now": "2026-12-04T12:00:00Z",
+      "busy": [["2026-12-07T06:00:00Z", "2026-12-08T06:00:00Z"]],
+      "expected": []
+    }
+  ]
+}
