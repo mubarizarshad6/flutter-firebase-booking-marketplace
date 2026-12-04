@@ -13,11 +13,11 @@ import 'package:timezone/data/latest_10y.dart' as tzdata;
 /// Friday 4 December 2026, 9:00 in Chicago.
 final now = DateTime.utc(2026, 12, 4, 15);
 
-Future<DemoBackend> pumpApp(WidgetTester tester) async {
+Future<DemoBackend> pumpApp(WidgetTester tester, {bool autoReplies = false}) async {
   tester.view.physicalSize = const Size(1170, 2532);
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
-  final backend = DemoBackend(clock: () => now, latency: Duration.zero, autoReplies: false);
+  final backend = DemoBackend(clock: () => now, latency: Duration.zero, autoReplies: autoReplies);
   await tester.pumpWidget(
     ProviderScope(
       overrides: [backendProvider.overrideWithValue(backend), clockProvider.overrideWithValue(() => now)],
@@ -122,6 +122,45 @@ void main() {
     await tester.tap(find.byTooltip('Send'));
     await tester.pumpAndSettle();
     expect(find.text('See you Sunday!'), findsOneWidget);
+  });
+
+  testWidgets('a reply arriving in the open chat shows there, not as a banner', (tester) async {
+    await pumpApp(tester, autoReplies: true);
+    await tester.tap(find.text('Bookings'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Marcus Bell').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Message Marcus'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField), 'Thanks!');
+    await tester.tap(find.byTooltip('Send'));
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+    expect(find.text('Got it, thanks. See you then.'), findsOneWidget);
+    expect(find.byType(SnackBar), findsNothing);
+  });
+
+  testWidgets('a reply that arrives elsewhere shows a banner that goes away on its own', (tester) async {
+    await pumpApp(tester, autoReplies: true);
+    await tester.tap(find.text('Bookings'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Marcus Bell').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Message Marcus'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Thanks!');
+    await tester.tap(find.byTooltip('Send'));
+    await tester.pump();
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.widgetWithText(SnackBar, 'Got it, thanks. See you then.'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 6));
+    await tester.pumpAndSettle();
+    expect(find.byType(SnackBar), findsNothing);
   });
 
   testWidgets('a finished job asks for a review once', (tester) async {

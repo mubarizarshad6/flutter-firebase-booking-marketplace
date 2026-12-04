@@ -126,6 +126,10 @@ class _ShellState extends ConsumerState<_Shell> {
     // Foreground notifications (FCM in production, simulated in the demo) as banners.
     _notices = ref.read(backendProvider).notices.listen((n) {
       if (!mounted) return;
+      // The open chat already shows its new messages; a banner on top would repeat them.
+      // .last is the top of the stack, including pushed routes (.uri stays on the base route).
+      final path = ref.read(routerProvider).routerDelegate.currentConfiguration.last.matchedLocation;
+      if (n.bookingId != null && path == '/booking/${n.bookingId}/chat') return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Column(
@@ -137,6 +141,9 @@ class _ShellState extends ConsumerState<_Shell> {
             ],
           ),
           action: n.bookingId == null ? null : SnackBarAction(label: 'Open', onPressed: () => context.push('/booking/${n.bookingId}')),
+          // An action makes a SnackBar stay until tapped; notices should pass on their own.
+          persist: false,
+          duration: const Duration(seconds: 5),
         ),
       );
     });
