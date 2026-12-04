@@ -12,9 +12,9 @@ import 'mappers.dart';
 /// callable Cloud Functions for every action that touches money or status.
 class FirebaseBackend implements Backend {
   FirebaseBackend({FirebaseFirestore? firestore, FirebaseAuth? auth, FirebaseFunctions? functions})
-      : _db = firestore ?? FirebaseFirestore.instance,
-        _auth = auth ?? FirebaseAuth.instance,
-        _fns = functions ?? FirebaseFunctions.instance;
+    : _db = firestore ?? FirebaseFirestore.instance,
+      _auth = auth ?? FirebaseAuth.instance,
+      _fns = functions ?? FirebaseFunctions.instance;
 
   final FirebaseFirestore _db;
   final FirebaseAuth _auth;
@@ -43,18 +43,18 @@ class FirebaseBackend implements Backend {
 
   @override
   Stream<AppUser?> watchUser() => _auth.userChanges().asyncExpand((user) {
-        if (user == null) return Stream.value(null);
-        return _db.doc('users/${user.uid}').snapshots().map((snap) {
-          final d = snap.data();
-          if (d == null) return null;
-          return AppUser(
-            id: user.uid,
-            displayName: d['displayName'] as String,
-            role: d['role'] == 'pro' ? Role.pro : Role.customer,
-            email: user.email,
-          );
-        });
-      });
+    if (user == null) return Stream.value(null);
+    return _db.doc('users/${user.uid}').snapshots().map((snap) {
+      final d = snap.data();
+      if (d == null) return null;
+      return AppUser(
+        id: user.uid,
+        displayName: d['displayName'] as String,
+        role: d['role'] == 'pro' ? Role.pro : Role.customer,
+        email: user.email,
+      );
+    });
+  });
 
   @override
   Future<void> signOut() => _auth.signOut();
@@ -68,9 +68,12 @@ class FirebaseBackend implements Backend {
   // ------------------------------------------------------------------ pros
 
   @override
-  Stream<List<Pro>> watchPros() => _db.collection('pros').where('chargesEnabled', isEqualTo: true).limit(50).snapshots().map(
-        (s) => [for (final d in s.docs) proFromDoc(d.id, d.data())],
-      );
+  Stream<List<Pro>> watchPros() => _db
+      .collection('pros')
+      .where('chargesEnabled', isEqualTo: true)
+      .limit(50)
+      .snapshots()
+      .map((s) => [for (final d in s.docs) proFromDoc(d.id, d.data())]);
 
   @override
   Stream<Pro?> watchPro(String proId) => _db.doc('pros/$proId').snapshots().map((s) => s.exists ? proFromDoc(s.id, s.data()!) : null);
@@ -88,8 +91,7 @@ class FirebaseBackend implements Backend {
   Future<List<Interval>> busyTimes(String proId) async {
     final data = await _call<Map<Object?, Object?>>('scheduleGet', {'proId': proId});
     return [
-      for (final b in (data['busy']! as List))
-        Interval(DateTime.parse((b as Map)['start'] as String), DateTime.parse(b['end'] as String)),
+      for (final b in (data['busy']! as List)) Interval(DateTime.parse((b as Map)['start'] as String), DateTime.parse(b['end'] as String)),
     ];
   }
 
@@ -109,7 +111,12 @@ class FirebaseBackend implements Backend {
       _db.doc('bookings/$bookingId').snapshots().map((s) => s.exists ? bookingFromDoc(s.id, s.data()!) : null);
 
   @override
-  Future<Checkout> createBooking({required String proId, required String serviceId, required DateTime start, required String idempotencyKey}) async {
+  Future<Checkout> createBooking({
+    required String proId,
+    required String serviceId,
+    required DateTime start,
+    required String idempotencyKey,
+  }) async {
     final data = await _call<Map<Object?, Object?>>('bookingCreate', {
       'proId': proId,
       'serviceId': serviceId,
@@ -120,7 +127,8 @@ class FirebaseBackend implements Backend {
   }
 
   @override
-  Future<void> respond(String bookingId, {required bool accept}) => _call<Object?>('bookingRespond', {'bookingId': bookingId, 'accept': accept});
+  Future<void> respond(String bookingId, {required bool accept}) =>
+      _call<Object?>('bookingRespond', {'bookingId': bookingId, 'accept': accept});
 
   @override
   Future<void> cancel(String bookingId) => _call<Object?>('bookingCancel', {'bookingId': bookingId});
@@ -146,7 +154,11 @@ class FirebaseBackend implements Backend {
   Future<void> sendMessage(String bookingId, String text) async {
     try {
       // Security rules check the sender, length and server time.
-      await _db.collection('bookings/$bookingId/messages').add({'senderId': _uid, 'text': text.trim(), 'sentAt': FieldValue.serverTimestamp()});
+      await _db.collection('bookings/$bookingId/messages').add({
+        'senderId': _uid,
+        'text': text.trim(),
+        'sentAt': FieldValue.serverTimestamp(),
+      });
     } on FirebaseException catch (e) {
       throw BackendException(e.code == 'permission-denied' ? 'This chat is closed' : (e.message ?? 'Message not sent'));
     }

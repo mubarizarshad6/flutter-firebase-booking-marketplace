@@ -18,10 +18,12 @@ Future<DemoBackend> pumpApp(WidgetTester tester) async {
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
   final backend = DemoBackend(clock: () => now, latency: Duration.zero, autoReplies: false);
-  await tester.pumpWidget(ProviderScope(
-    overrides: [backendProvider.overrideWithValue(backend), clockProvider.overrideWithValue(() => now)],
-    child: const HandyApp(),
-  ));
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [backendProvider.overrideWithValue(backend), clockProvider.overrideWithValue(() => now)],
+      child: const HandyApp(),
+    ),
+  );
   await tester.pumpAndSettle();
   return backend;
 }

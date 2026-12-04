@@ -59,8 +59,8 @@ List<DateTime> availableSlots({
         final endWallMinute = endDay == day
             ? endLocal.hour * 60 + endLocal.minute
             : (endDay == day.add(const Duration(days: 1)) && endLocal.hour == 0 && endLocal.minute == 0)
-                ? 24 * 60
-                : 1 << 30;
+            ? 24 * 60
+            : 1 << 30;
         if (endWallMinute > range.endMinute) continue;
 
         if (startUtc.isBefore(earliest) || !startUtc.isBefore(latest)) continue;

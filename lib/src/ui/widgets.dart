@@ -55,28 +55,32 @@ class RatingLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     final rating = pro.rating;
     if (rating == null) return Text('New', style: context.text.labelMedium);
+    // Not a container: this label merges into the card or header it sits in.
     return Semantics(
       label: '${rating.toStringAsFixed(1)} stars from ${pro.ratingCount} reviews',
       excludeSemantics: true,
-      child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Icon(Icons.star_rounded, size: 17, color: context.colors.warning),
-        const SizedBox(width: 3),
-        Text(rating.toStringAsFixed(1), style: context.text.labelMedium),
-        Text(' (${pro.ratingCount})', style: context.text.bodySmall),
-      ]),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.star_rounded, size: 17, color: context.colors.warning),
+          const SizedBox(width: 3),
+          Text(rating.toStringAsFixed(1), style: context.text.labelMedium),
+          Text(' (${pro.ratingCount})', style: context.text.bodySmall),
+        ],
+      ),
     );
   }
 }
 
 String statusLabel(BookingStatus status, Role role) => switch (status) {
-      BookingStatus.pendingPayment => 'Authorising card',
-      BookingStatus.requested => role == Role.customer ? 'Waiting for the pro' : 'New request',
-      BookingStatus.accepted => 'Confirmed',
-      BookingStatus.declined => 'Declined',
-      BookingStatus.cancelled => 'Cancelled',
-      BookingStatus.completed => 'Completed',
-      BookingStatus.paymentFailed => 'Payment failed',
-    };
+  BookingStatus.pendingPayment => 'Authorising card',
+  BookingStatus.requested => role == Role.customer ? 'Waiting for the pro' : 'New request',
+  BookingStatus.accepted => 'Confirmed',
+  BookingStatus.declined => 'Declined',
+  BookingStatus.cancelled => 'Cancelled',
+  BookingStatus.completed => 'Completed',
+  BookingStatus.paymentFailed => 'Payment failed',
+};
 
 class StatusChip extends StatelessWidget {
   const StatusChip({super.key, required this.status, required this.role});
@@ -109,12 +113,16 @@ class SectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: 10),
-        child: Row(children: [
-          Expanded(child: Semantics(header: true, child: Text(title, style: context.text.titleMedium))),
-          ?trailing,
-        ]),
-      );
+    padding: const EdgeInsets.only(bottom: 10),
+    child: Row(
+      children: [
+        Expanded(
+          child: Semantics(container: true, header: true, child: Text(title, style: context.text.titleMedium)),
+        ),
+        ?trailing,
+      ],
+    ),
+  );
 }
 
 /// Left-bar notice used for policies, errors and confirmations.
@@ -137,17 +145,30 @@ class NoteBox extends StatelessWidget {
     };
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(14), border: Border(left: BorderSide(color: fg, width: 4))),
-      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Padding(padding: const EdgeInsets.only(top: 1), child: Icon(icon, size: 19, color: fg)),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(title, style: context.text.titleSmall?.copyWith(color: fg)),
-            if (body != null) ...[const SizedBox(height: 2), Text(body!, style: context.text.bodyMedium)],
-          ]),
-        ),
-      ]),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(14),
+        border: Border(left: BorderSide(color: fg, width: 4)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 1),
+            child: Icon(icon, size: 19, color: fg),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: context.text.titleSmall?.copyWith(color: fg)),
+                if (body != null) ...[const SizedBox(height: 2), Text(body!, style: context.text.bodyMedium)],
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -168,11 +189,20 @@ class LineItem extends StatelessWidget {
     final style = strong ? context.text.titleSmall : (muted ? context.text.bodySmall : context.text.bodyMedium);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Expanded(child: Text(label, style: style)),
-        const SizedBox(width: 12),
-        Flexible(child: Text(value, style: style, textAlign: TextAlign.end)),
-      ]),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(child: Text(label, style: style)),
+          const SizedBox(width: 12),
+          // Short amounts sit on the right edge; long values (a date range) wrap there too.
+          Flexible(
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: Text(value, style: style, textAlign: TextAlign.end),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -187,16 +217,22 @@ class EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 24),
-        child: Column(children: [
-          Icon(icon, size: 34, color: context.colors.muted),
-          const SizedBox(height: 12),
-          Text(title, style: context.text.titleMedium, textAlign: TextAlign.center),
-          const SizedBox(height: 4),
-          Text(body, style: context.text.bodyMedium?.copyWith(color: context.colors.muted), textAlign: TextAlign.center),
-          if (action != null) ...[const SizedBox(height: 16), action!],
-        ]),
-      );
+    padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 24),
+    child: Column(
+      children: [
+        Icon(icon, size: 34, color: context.colors.muted),
+        const SizedBox(height: 12),
+        Text(title, style: context.text.titleMedium, textAlign: TextAlign.center),
+        const SizedBox(height: 4),
+        Text(
+          body,
+          style: context.text.bodyMedium?.copyWith(color: context.colors.muted),
+          textAlign: TextAlign.center,
+        ),
+        if (action != null) ...[const SizedBox(height: 16), action!],
+      ],
+    ),
+  );
 }
 
 /// Keeps content readable on tablets and the web. Takes only the height its
@@ -210,10 +246,13 @@ class Constrained extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Align(
-        alignment: Alignment.topCenter,
-        heightFactor: 1,
-        child: ConstrainedBox(constraints: BoxConstraints(maxWidth: maxWidth), child: child),
-      );
+    alignment: Alignment.topCenter,
+    heightFactor: 1,
+    child: ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: maxWidth),
+      child: child,
+    ),
+  );
 }
 
 void showError(BuildContext context, Object error) {

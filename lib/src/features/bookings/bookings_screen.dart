@@ -27,15 +27,24 @@ class BookingsScreen extends ConsumerWidget {
         appBar: AppBar(
           title: Text(user.role == Role.customer ? 'My bookings' : 'Schedule', style: context.text.headlineSmall),
           bottom: TabBar(
-            tabs: [Tab(text: 'Upcoming (${upcoming.length})'), const Tab(text: 'Past')],
+            tabs: [
+              Tab(text: 'Upcoming (${upcoming.length})'),
+              const Tab(text: 'Past'),
+            ],
             labelStyle: context.text.labelLarge,
             indicatorSize: TabBarIndicatorSize.label,
           ),
         ),
-        body: TabBarView(children: [
-          _BookingList(bookings: upcoming, role: user.role, empty: user.role == Role.customer ? 'Book a pro and it shows up here.' : 'New requests and confirmed jobs show up here.'),
-          _BookingList(bookings: past, role: user.role, empty: 'Finished and cancelled bookings show up here.'),
-        ]),
+        body: TabBarView(
+          children: [
+            _BookingList(
+              bookings: upcoming,
+              role: user.role,
+              empty: user.role == Role.customer ? 'Book a pro and it shows up here.' : 'New requests and confirmed jobs show up here.',
+            ),
+            _BookingList(bookings: past, role: user.role, empty: 'Finished and cancelled bookings show up here.'),
+          ],
+        ),
       ),
     );
   }
@@ -78,47 +87,59 @@ class BookingCard extends StatelessWidget {
         onTap: () => context.push('/booking/${b.id}'),
         child: Padding(
           padding: const EdgeInsets.all(16),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [
-              InitialsAvatar(name: b.otherPartyName(role)),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(b.otherPartyName(role), style: context.text.titleSmall),
-                  Text(b.serviceName, style: context.text.bodySmall),
-                ]),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  InitialsAvatar(name: b.otherPartyName(role)),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(b.otherPartyName(role), style: context.text.titleSmall),
+                        Text(b.serviceName, style: context.text.bodySmall),
+                      ],
+                    ),
+                  ),
+                  StatusChip(status: b.status, role: role),
+                ],
               ),
-              StatusChip(status: b.status, role: role),
-            ]),
-            const SizedBox(height: 12),
-            Row(children: [
-              Icon(Icons.event_outlined, size: 17, color: context.colors.muted),
-              const SizedBox(width: 6),
-              Expanded(child: Text(whenOf(b.start, b.end, b.timeZone), style: context.text.labelMedium)),
-              Text(b.price.format(), style: context.text.labelMedium),
-            ]),
-            if (b.lastMessage != null) ...[
-              const SizedBox(height: 10),
-              Row(children: [
-                Icon(Icons.chat_bubble_outline, size: 16, color: unread > 0 ? context.scheme.primary : context.colors.muted),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    b.lastMessage!,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: unread > 0 ? context.text.labelMedium : context.text.bodySmall,
-                  ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Icon(Icons.event_outlined, size: 17, color: context.colors.muted),
+                  const SizedBox(width: 6),
+                  Expanded(child: Text(whenOf(b.start, b.end, b.timeZone), style: context.text.labelMedium)),
+                  Text(b.price.format(), style: context.text.labelMedium),
+                ],
+              ),
+              if (b.lastMessage != null) ...[
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Icon(Icons.chat_bubble_outline, size: 16, color: unread > 0 ? context.scheme.primary : context.colors.muted),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        b.lastMessage!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: unread > 0 ? context.text.labelMedium : context.text.bodySmall,
+                      ),
+                    ),
+                    if (unread > 0)
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                        decoration: BoxDecoration(color: context.scheme.primary, borderRadius: BorderRadius.circular(99)),
+                        child: Text('$unread new', style: context.text.labelSmall?.copyWith(color: context.scheme.onPrimary)),
+                      ),
+                  ],
                 ),
-                if (unread > 0)
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                    decoration: BoxDecoration(color: context.scheme.primary, borderRadius: BorderRadius.circular(99)),
-                    child: Text('$unread new', style: context.text.labelSmall?.copyWith(color: context.scheme.onPrimary)),
-                  ),
-              ]),
+              ],
             ],
-          ]),
+          ),
         ),
       ),
     );

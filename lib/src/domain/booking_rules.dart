@@ -44,5 +44,4 @@ CancellationQuote quoteCancellation({required Booking booking, required Role by,
 }
 
 /// A pro may mark the job done from its start time on.
-bool canComplete(Booking booking, DateTime now) =>
-    booking.status == BookingStatus.accepted && !now.toUtc().isBefore(booking.start);
+bool canComplete(Booking booking, DateTime now) => booking.status == BookingStatus.accepted && !now.toUtc().isBefore(booking.start);

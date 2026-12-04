@@ -20,11 +20,11 @@ class Service {
   final Cents price;
 
   factory Service.fromJson(Map<String, Object?> json) => Service(
-        id: json['id']! as String,
-        name: json['name']! as String,
-        durationMinutes: (json['durationMinutes']! as num).toInt(),
-        price: Cents((json['priceCents']! as num).toInt()),
-      );
+    id: json['id']! as String,
+    name: json['name']! as String,
+    durationMinutes: (json['durationMinutes']! as num).toInt(),
+    price: Cents((json['priceCents']! as num).toInt()),
+  );
 
   Map<String, Object?> toJson() => {'id': id, 'name': name, 'durationMinutes': durationMinutes, 'priceCents': price.value};
 }
@@ -45,13 +45,13 @@ class TimeRange {
 typedef WeeklyHours = Map<int, List<TimeRange>>;
 
 WeeklyHours weeklyHoursFromJson(Map<String, Object?> json) => {
-      for (final entry in json.entries)
-        int.parse(entry.key): [for (final r in entry.value! as List<Object?>) TimeRange.fromJson((r! as Map).cast<String, Object?>())],
-    };
+  for (final entry in json.entries)
+    int.parse(entry.key): [for (final r in entry.value! as List<Object?>) TimeRange.fromJson((r! as Map).cast<String, Object?>())],
+};
 
 Map<String, Object?> weeklyHoursToJson(WeeklyHours hours) => {
-      for (final entry in hours.entries) '${entry.key}': [for (final r in entry.value) r.toJson()],
-    };
+  for (final entry in hours.entries) '${entry.key}': [for (final r in entry.value) r.toJson()],
+};
 
 /// A half-open UTC interval [start, end).
 class Interval {
@@ -117,21 +117,21 @@ class Pro {
   }
 
   Pro copyWith({bool? chargesEnabled, bool? payoutsEnabled, int? ratingSum, int? ratingCount}) => Pro(
-        id: id,
-        name: name,
-        headline: headline,
-        bio: bio,
-        category: category,
-        city: city,
-        timeZone: timeZone,
-        services: services,
-        weeklyHours: weeklyHours,
-        timeOff: timeOff,
-        ratingSum: ratingSum ?? this.ratingSum,
-        ratingCount: ratingCount ?? this.ratingCount,
-        chargesEnabled: chargesEnabled ?? this.chargesEnabled,
-        payoutsEnabled: payoutsEnabled ?? this.payoutsEnabled,
-      );
+    id: id,
+    name: name,
+    headline: headline,
+    bio: bio,
+    category: category,
+    city: city,
+    timeZone: timeZone,
+    services: services,
+    weeklyHours: weeklyHours,
+    timeOff: timeOff,
+    ratingSum: ratingSum ?? this.ratingSum,
+    ratingCount: ratingCount ?? this.ratingCount,
+    chargesEnabled: chargesEnabled ?? this.chargesEnabled,
+    payoutsEnabled: payoutsEnabled ?? this.payoutsEnabled,
+  );
 }
 
 /// The life of a booking. Only Cloud Functions (and the demo backend) move it.

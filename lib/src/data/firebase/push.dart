@@ -15,8 +15,8 @@ import '../backend.dart';
 /// - Foreground messages become in-app banners; tapping a notification opens its booking.
 class PushService {
   PushService({required this.onNotice, required this.onOpenBooking, FirebaseMessaging? messaging, FirebaseFirestore? firestore})
-      : _messaging = messaging ?? FirebaseMessaging.instance,
-        _db = firestore ?? FirebaseFirestore.instance;
+    : _messaging = messaging ?? FirebaseMessaging.instance,
+      _db = firestore ?? FirebaseFirestore.instance;
 
   final void Function(Notice) onNotice;
   final void Function(String bookingId) onOpenBooking;
@@ -25,9 +25,13 @@ class PushService {
   final _subs = <StreamSubscription<Object?>>[];
 
   Future<void> start(String uid) async {
-    _subs.add(FirebaseMessaging.onMessage.listen((m) {
-      onNotice(Notice(title: m.notification?.title ?? 'Handy', body: m.notification?.body ?? '', bookingId: m.data['bookingId'] as String?));
-    }));
+    _subs.add(
+      FirebaseMessaging.onMessage.listen((m) {
+        onNotice(
+          Notice(title: m.notification?.title ?? 'Handy', body: m.notification?.body ?? '', bookingId: m.data['bookingId'] as String?),
+        );
+      }),
+    );
     _subs.add(FirebaseMessaging.onMessageOpenedApp.listen(_open));
     final initial = await _messaging.getInitialMessage();
     if (initial != null) _open(initial);
@@ -41,7 +45,8 @@ class PushService {
   /// Call after a meaningful action, so the permission prompt has context.
   Future<bool> requestPermission(String uid) async {
     final settings = await _messaging.requestPermission();
-    final granted = settings.authorizationStatus == AuthorizationStatus.authorized || settings.authorizationStatus == AuthorizationStatus.provisional;
+    final granted =
+        settings.authorizationStatus == AuthorizationStatus.authorized || settings.authorizationStatus == AuthorizationStatus.provisional;
     if (granted) await _register();
     return granted;
   }
@@ -50,9 +55,9 @@ class PushService {
   Future<void> _register() => _messaging.register(vapidKey: kIsWeb ? const String.fromEnvironment('FCM_VAPID_KEY') : null);
 
   Future<void> _store(String uid, String fid) => _db.doc('users/$uid/devices/$fid').set({
-        'platform': kIsWeb ? 'web' : (defaultTargetPlatform == TargetPlatform.iOS ? 'ios' : 'android'),
-        'updatedAt': FieldValue.serverTimestamp(),
-      });
+    'platform': kIsWeb ? 'web' : (defaultTargetPlatform == TargetPlatform.iOS ? 'ios' : 'android'),
+    'updatedAt': FieldValue.serverTimestamp(),
+  });
 
   void _open(RemoteMessage message) {
     final bookingId = message.data['bookingId'];

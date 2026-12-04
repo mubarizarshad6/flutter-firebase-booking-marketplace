@@ -41,11 +41,13 @@ class _BookingScreenState extends ConsumerState<BookingScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Cancel this booking?'),
-        content: Text(quote.isFree
-            ? (role == Role.pro
-                ? '${b.customerName} is not charged, and the time opens up for other customers.'
-                : 'You will not be charged. The hold on your card is released.')
-            : 'It starts in less than 24 hours, so a late fee of ${quote.fee.format()} is charged. The rest of the hold is released.'),
+        content: Text(
+          quote.isFree
+              ? (role == Role.pro
+                    ? '${b.customerName} is not charged, and the time opens up for other customers.'
+                    : 'You will not be charged. The hold on your card is released.')
+              : 'It starts in less than 24 hours, so a late fee of ${quote.fee.format()} is charged. The rest of the hold is released.',
+        ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Keep booking')),
           TextButton(
@@ -72,53 +74,80 @@ class _BookingScreenState extends ConsumerState<BookingScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(b.serviceName)),
       body: Constrained(
-        child: ListView(padding: const EdgeInsets.fromLTRB(20, 4, 20, 32), children: [
-          Row(children: [
-            InitialsAvatar(name: b.otherPartyName(role), size: 48),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(b.otherPartyName(role), style: context.text.titleMedium),
-                Text(role == Role.customer ? 'Your pro' : 'Customer', style: context.text.bodySmall),
-              ]),
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
+          children: [
+            Row(
+              children: [
+                InitialsAvatar(name: b.otherPartyName(role), size: 48),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(b.otherPartyName(role), style: context.text.titleMedium),
+                      Text(role == Role.customer ? 'Your pro' : 'Customer', style: context.text.bodySmall),
+                    ],
+                  ),
+                ),
+                StatusChip(status: b.status, role: role),
+              ],
             ),
-            StatusChip(status: b.status, role: role),
-          ]),
-          const SizedBox(height: 18),
-          _Progress(status: b.status),
-          const SizedBox(height: 18),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(longDayOf(b.start, b.timeZone), style: context.text.titleMedium),
-                const SizedBox(height: 2),
-                Text('${timeOf(b.start, b.timeZone)} – ${timeOf(b.end, b.timeZone)} ${zoneAbbreviation(b.start, b.timeZone)}', style: context.text.bodyLarge),
-                const Divider(height: 24),
-                ..._money(context, b, role),
-              ]),
+            const SizedBox(height: 18),
+            _Progress(status: b.status),
+            const SizedBox(height: 18),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(longDayOf(b.start, b.timeZone), style: context.text.titleMedium),
+                    const SizedBox(height: 2),
+                    Text(
+                      '${timeOf(b.start, b.timeZone)} – ${timeOf(b.end, b.timeZone)} ${zoneAbbreviation(b.start, b.timeZone)}',
+                      style: context.text.bodyLarge,
+                    ),
+                    const Divider(height: 24),
+                    ..._money(context, b, role),
+                  ],
+                ),
+              ),
             ),
-          ),
-          if (b.refundNote != null) ...[
+            if (b.refundNote != null) ...[
+              const SizedBox(height: 12),
+              NoteBox(
+                icon: Icons.receipt_long_outlined,
+                title: 'Payment update',
+                body: b.refundNote,
+                tone: b.capturedAmount.value > 0 ? NoteTone.warning : NoteTone.success,
+              ),
+            ],
+            const SizedBox(height: 16),
+            if (b.status != BookingStatus.pendingPayment && b.status != BookingStatus.paymentFailed)
+              OutlinedButton.icon(
+                onPressed: () => context.push('/booking/${b.id}/chat'),
+                icon: Badge(isLabelVisible: unread > 0, label: Text('$unread'), child: const Icon(Icons.chat_bubble_outline)),
+                label: Text('Message ${b.otherPartyName(role).split(' ').first}'),
+              ),
             const SizedBox(height: 12),
-            NoteBox(icon: Icons.receipt_long_outlined, title: 'Payment update', body: b.refundNote, tone: b.capturedAmount.value > 0 ? NoteTone.warning : NoteTone.success),
+            ..._actions(context, b, role, now),
+            if (role == Role.customer && b.status == BookingStatus.completed) ...[
+              const SizedBox(height: 20),
+              b.reviewed
+                  ? const NoteBox(icon: Icons.favorite_border, title: 'Thanks for your review', tone: NoteTone.success)
+                  : _ReviewForm(
+                      proName: b.proName,
+                      busy: _busy == 'review',
+                      onSubmit: (rating, text) => _run(
+                        'review',
+                        (be) => be.review(b.id, rating: rating, text: text),
+                        done: 'Review posted',
+                      ),
+                    ),
+            ],
           ],
-          const SizedBox(height: 16),
-          if (b.status != BookingStatus.pendingPayment && b.status != BookingStatus.paymentFailed)
-            OutlinedButton.icon(
-              onPressed: () => context.push('/booking/${b.id}/chat'),
-              icon: Badge(isLabelVisible: unread > 0, label: Text('$unread'), child: const Icon(Icons.chat_bubble_outline)),
-              label: Text('Message ${b.otherPartyName(role).split(' ').first}'),
-            ),
-          const SizedBox(height: 12),
-          ..._actions(context, b, role, now),
-          if (role == Role.customer && b.status == BookingStatus.completed) ...[
-            const SizedBox(height: 20),
-            b.reviewed
-                ? const NoteBox(icon: Icons.favorite_border, title: 'Thanks for your review', tone: NoteTone.success)
-                : _ReviewForm(proName: b.proName, busy: _busy == 'review', onSubmit: (rating, text) => _run('review', (be) => be.review(b.id, rating: rating, text: text), done: 'Review posted')),
-          ],
-        ]),
+        ),
       ),
     );
   }
@@ -153,12 +182,20 @@ class _BookingScreenState extends ConsumerState<BookingScreen> {
     if (role == Role.pro && b.status == BookingStatus.requested) {
       widgets.addAll([
         FilledButton(
-          onPressed: busy ? null : () => _run('accept', (be) => be.respond(b.id, accept: true), done: 'Booking accepted. ${b.customerName.split(' ').first} has been notified.'),
+          onPressed: busy
+              ? null
+              : () => _run(
+                  'accept',
+                  (be) => be.respond(b.id, accept: true),
+                  done: 'Booking accepted. ${b.customerName.split(' ').first} has been notified.',
+                ),
           child: _busy == 'accept' ? spinner : const Text('Accept booking'),
         ),
         const SizedBox(height: 10),
         OutlinedButton(
-          onPressed: busy ? null : () => _run('decline', (be) => be.respond(b.id, accept: false), done: 'Declined. The customer was not charged.'),
+          onPressed: busy
+              ? null
+              : () => _run('decline', (be) => be.respond(b.id, accept: false), done: 'Declined. The customer was not charged.'),
           child: const Text('Decline'),
         ),
       ]);
@@ -167,8 +204,16 @@ class _BookingScreenState extends ConsumerState<BookingScreen> {
       final ready = canComplete(b, now);
       widgets.addAll([
         FilledButton(
-          onPressed: busy || !ready ? null : () => _run('complete', (be) => be.complete(b.id), done: 'Job complete. ${proEarnings(b.price).format()} is on its way to you.'),
-          child: _busy == 'complete' ? spinner : Text(ready ? 'Mark job complete' : 'Complete from ${timeOf(b.start, b.timeZone)} on the day'),
+          onPressed: busy || !ready
+              ? null
+              : () => _run(
+                  'complete',
+                  (be) => be.complete(b.id),
+                  done: 'Job complete. ${proEarnings(b.price).format()} is on its way to you.',
+                ),
+          child: _busy == 'complete'
+              ? spinner
+              : Text(ready ? 'Mark job complete' : 'Complete from ${timeOf(b.start, b.timeZone)} on the day'),
         ),
         const SizedBox(height: 10),
       ]);
@@ -176,17 +221,27 @@ class _BookingScreenState extends ConsumerState<BookingScreen> {
     // A pro looking at a request already has Decline.
     final canCancel = b.status.isOpen && !(role == Role.pro && b.status == BookingStatus.requested);
     if (canCancel) {
-      widgets.add(TextButton(
-        onPressed: busy ? null : () => _confirmCancel(b, role, now),
-        style: TextButton.styleFrom(foregroundColor: context.colors.danger, minimumSize: const Size.fromHeight(48)),
-        child: const Text('Cancel booking'),
-      ));
+      widgets.add(
+        TextButton(
+          onPressed: busy ? null : () => _confirmCancel(b, role, now),
+          style: TextButton.styleFrom(foregroundColor: context.colors.danger, minimumSize: const Size.fromHeight(48)),
+          child: const Text('Cancel booking'),
+        ),
+      );
     }
     if (role == Role.customer && b.status == BookingStatus.requested) {
-      widgets.insert(0, Padding(
-        padding: const EdgeInsets.only(bottom: 8),
-        child: NoteBox(icon: Icons.hourglass_top_rounded, title: 'Waiting for ${b.proName.split(' ').first} to confirm', body: 'You will get a notification. If they decline, the hold on your card is released.', tone: NoteTone.warning),
-      ));
+      widgets.insert(
+        0,
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: NoteBox(
+            icon: Icons.hourglass_top_rounded,
+            title: 'Waiting for ${b.proName.split(' ').first} to confirm',
+            body: 'You will get a notification. If they decline, the hold on your card is released.',
+            tone: NoteTone.warning,
+          ),
+        ),
+      );
     }
     return widgets;
   }
@@ -210,20 +265,35 @@ class _Progress extends StatelessWidget {
     };
     if (reached == -2) return const SizedBox.shrink();
     return Semantics(
+      container: true,
       label: 'Progress: ${reached < 0 ? 'authorising card' : steps[reached]}',
       excludeSemantics: true,
-      child: Row(children: [
-        for (var i = 0; i < steps.length; i++) ...[
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Container(height: 6, decoration: BoxDecoration(color: i <= reached ? context.scheme.primary : context.colors.border, borderRadius: BorderRadius.circular(3))),
-              const SizedBox(height: 6),
-              Text(steps[i], style: context.text.labelSmall?.copyWith(color: i <= reached ? context.scheme.onSurface : context.colors.muted)),
-            ]),
-          ),
-          if (i < steps.length - 1) const SizedBox(width: 6),
+      child: Row(
+        children: [
+          for (var i = 0; i < steps.length; i++) ...[
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    height: 6,
+                    decoration: BoxDecoration(
+                      color: i <= reached ? context.scheme.primary : context.colors.border,
+                      borderRadius: BorderRadius.circular(3),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    steps[i],
+                    style: context.text.labelSmall?.copyWith(color: i <= reached ? context.scheme.onSurface : context.colors.muted),
+                  ),
+                ],
+              ),
+            ),
+            if (i < steps.length - 1) const SizedBox(width: 6),
+          ],
         ],
-      ]),
+      ),
     );
   }
 }
@@ -251,29 +321,37 @@ class _ReviewFormState extends State<_ReviewForm> {
 
   @override
   Widget build(BuildContext context) => Card(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('How did ${widget.proName.split(' ').first} do?', style: context.text.titleMedium),
-            const SizedBox(height: 8),
-            Row(children: [
+    child: Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('How did ${widget.proName.split(' ').first} do?', style: context.text.titleMedium),
+          const SizedBox(height: 8),
+          Row(
+            children: [
               for (var i = 1; i <= 5; i++)
                 IconButton(
                   tooltip: '$i star${i == 1 ? '' : 's'}',
                   onPressed: () => setState(() => _rating = i),
                   icon: Icon(i <= _rating ? Icons.star_rounded : Icons.star_outline_rounded, size: 34, color: context.colors.warning),
                 ),
-            ]),
-            const SizedBox(height: 8),
-            TextField(
-              controller: _text,
-              maxLines: 3,
-              maxLength: 1000,
-              decoration: const InputDecoration(hintText: 'What went well? Anything to improve?'),
-            ),
-            const SizedBox(height: 8),
-            FilledButton(onPressed: _rating == 0 || widget.busy ? null : () => widget.onSubmit(_rating, _text.text), child: const Text('Post review')),
-          ]),
-        ),
-      );
+            ],
+          ),
+          const SizedBox(height: 8),
+          TextField(
+            controller: _text,
+            maxLines: 3,
+            maxLength: 1000,
+            decoration: const InputDecoration(hintText: 'What went well? Anything to improve?'),
+          ),
+          const SizedBox(height: 8),
+          FilledButton(
+            onPressed: _rating == 0 || widget.busy ? null : () => widget.onSubmit(_rating, _text.text),
+            child: const Text('Post review'),
+          ),
+        ],
+      ),
+    ),
+  );
 }

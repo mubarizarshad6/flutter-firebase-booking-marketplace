@@ -42,19 +42,37 @@ final routerProvider = Provider<GoRouter>((ref) {
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => _Shell(shell: shell),
         branches: [
-          StatefulShellBranch(routes: [GoRoute(path: '/home', builder: (_, _) => const _Home())]),
-          StatefulShellBranch(routes: [GoRoute(path: '/bookings', builder: (_, _) => const BookingsScreen())]),
-          StatefulShellBranch(routes: [GoRoute(path: '/account', builder: (_, _) => const AccountScreen())]),
+          StatefulShellBranch(
+            routes: [GoRoute(path: '/home', builder: (_, _) => const _Home())],
+          ),
+          StatefulShellBranch(
+            routes: [GoRoute(path: '/bookings', builder: (_, _) => const BookingsScreen())],
+          ),
+          StatefulShellBranch(
+            routes: [GoRoute(path: '/account', builder: (_, _) => const AccountScreen())],
+          ),
         ],
       ),
-      GoRoute(parentNavigatorKey: _rootKey, path: '/pro/:id', builder: (_, s) => ProProfileScreen(proId: s.pathParameters['id']!)),
+      GoRoute(
+        parentNavigatorKey: _rootKey,
+        path: '/pro/:id',
+        builder: (_, s) => ProProfileScreen(proId: s.pathParameters['id']!),
+      ),
       GoRoute(
         parentNavigatorKey: _rootKey,
         path: '/pro/:id/book/:service',
         builder: (_, s) => BookScreen(proId: s.pathParameters['id']!, serviceId: s.pathParameters['service']!),
       ),
-      GoRoute(parentNavigatorKey: _rootKey, path: '/booking/:id', builder: (_, s) => BookingScreen(bookingId: s.pathParameters['id']!)),
-      GoRoute(parentNavigatorKey: _rootKey, path: '/booking/:id/chat', builder: (_, s) => ChatScreen(bookingId: s.pathParameters['id']!)),
+      GoRoute(
+        parentNavigatorKey: _rootKey,
+        path: '/booking/:id',
+        builder: (_, s) => BookingScreen(bookingId: s.pathParameters['id']!),
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootKey,
+        path: '/booking/:id/chat',
+        builder: (_, s) => ChatScreen(bookingId: s.pathParameters['id']!),
+      ),
     ],
   );
 });
@@ -64,12 +82,12 @@ class HandyApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => MaterialApp.router(
-        title: 'Handy',
-        debugShowCheckedModeBanner: false,
-        theme: buildTheme(Brightness.light),
-        darkTheme: buildTheme(Brightness.dark),
-        routerConfig: ref.watch(routerProvider),
-      );
+    title: 'Handy',
+    debugShowCheckedModeBanner: false,
+    theme: buildTheme(Brightness.light),
+    darkTheme: buildTheme(Brightness.dark),
+    routerConfig: ref.watch(routerProvider),
+  );
 }
 
 /// Customers discover pros; pros see their jobs.
@@ -108,13 +126,19 @@ class _ShellState extends ConsumerState<_Shell> {
     // Foreground notifications (FCM in production, simulated in the demo) as banners.
     _notices = ref.read(backendProvider).notices.listen((n) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(n.title, style: const TextStyle(fontWeight: FontWeight.w600)),
-          if (n.body.isNotEmpty) Text(n.body),
-        ]),
-        action: n.bookingId == null ? null : SnackBarAction(label: 'Open', onPressed: () => context.push('/booking/${n.bookingId}')),
-      ));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(n.title, style: const TextStyle(fontWeight: FontWeight.w600)),
+              if (n.body.isNotEmpty) Text(n.body),
+            ],
+          ),
+          action: n.bookingId == null ? null : SnackBarAction(label: 'Open', onPressed: () => context.push('/booking/${n.bookingId}')),
+        ),
+      );
     });
   }
 
@@ -129,7 +153,9 @@ class _ShellState extends ConsumerState<_Shell> {
   Widget build(BuildContext context) {
     final role = ref.watch(userProvider).value?.role ?? Role.customer;
     final bookings = ref.watch(myBookingsProvider).value ?? const [];
-    final unread = bookings.fold<int>(0, (n, b) => n + b.unreadFor(role)) + (role == Role.pro ? bookings.where((b) => b.status == BookingStatus.requested).length : 0);
+    final unread =
+        bookings.fold<int>(0, (n, b) => n + b.unreadFor(role)) +
+        (role == Role.pro ? bookings.where((b) => b.status == BookingStatus.requested).length : 0);
 
     return Scaffold(
       body: widget.shell,

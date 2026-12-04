@@ -60,54 +60,76 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(booking.otherPartyName(role), style: context.text.titleMedium),
-          Text('${booking.serviceName}, ${dayOf(booking.start, booking.timeZone)}', style: context.text.bodySmall),
-        ]),
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(booking.otherPartyName(role), style: context.text.titleMedium),
+            Text('${booking.serviceName}, ${dayOf(booking.start, booking.timeZone)}', style: context.text.bodySmall),
+          ],
+        ),
       ),
       body: Constrained(
-        child: Column(children: [
-          Expanded(
-            child: messages.isEmpty
-                ? EmptyState(icon: Icons.forum_outlined, title: 'Say hello', body: 'Share access details, parking or anything the ${role == Role.customer ? 'pro' : 'customer'} should know.')
-                : ListView.builder(
-                    reverse: true,
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-                    itemCount: messages.length,
-                    itemBuilder: (_, i) {
-                      final m = messages[messages.length - 1 - i];
-                      return _Bubble(message: m, mine: m.senderId == user.id, now: now);
-                    },
-                  ),
-          ),
-          SafeArea(
-            top: false,
-            child: Container(
-              padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
-              decoration: BoxDecoration(color: context.scheme.surface, border: Border(top: BorderSide(color: context.colors.border))),
-              child: open
-                  ? Row(children: [
-                      Expanded(
-                        child: TextField(
-                          controller: _input,
-                          minLines: 1,
-                          maxLines: 4,
-                          maxLength: 2000,
-                          textCapitalization: TextCapitalization.sentences,
-                          decoration: const InputDecoration(hintText: 'Message', counterText: ''),
-                          onSubmitted: (_) => _send(),
-                        ),
-                      ),
-                      const SizedBox(width: 4),
-                      IconButton.filled(onPressed: _sending ? null : _send, tooltip: 'Send', icon: const Icon(Icons.arrow_upward_rounded)),
-                    ])
-                  : Padding(
-                      padding: const EdgeInsets.all(12),
-                      child: Text('This booking is closed, so the chat is read-only.', style: context.text.bodySmall, textAlign: TextAlign.center),
+        child: Column(
+          children: [
+            Expanded(
+              child: messages.isEmpty
+                  ? EmptyState(
+                      icon: Icons.forum_outlined,
+                      title: 'Say hello',
+                      body: 'Share access details, parking or anything the ${role == Role.customer ? 'pro' : 'customer'} should know.',
+                    )
+                  : ListView.builder(
+                      reverse: true,
+                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                      itemCount: messages.length,
+                      itemBuilder: (_, i) {
+                        final m = messages[messages.length - 1 - i];
+                        return _Bubble(message: m, mine: m.senderId == user.id, now: now);
+                      },
                     ),
             ),
-          ),
-        ]),
+            SafeArea(
+              top: false,
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
+                decoration: BoxDecoration(
+                  color: context.scheme.surface,
+                  border: Border(top: BorderSide(color: context.colors.border)),
+                ),
+                child: open
+                    ? Row(
+                        children: [
+                          Expanded(
+                            child: TextField(
+                              controller: _input,
+                              minLines: 1,
+                              maxLines: 4,
+                              maxLength: 2000,
+                              textCapitalization: TextCapitalization.sentences,
+                              decoration: const InputDecoration(hintText: 'Message', counterText: ''),
+                              onSubmitted: (_) => _send(),
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          IconButton.filled(
+                            onPressed: _sending ? null : _send,
+                            tooltip: 'Send',
+                            icon: const Icon(Icons.arrow_upward_rounded),
+                          ),
+                        ],
+                      )
+                    : Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: Text(
+                          'This booking is closed, so the chat is read-only.',
+                          style: context.text.bodySmall,
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -140,11 +162,17 @@ class _Bubble extends StatelessWidget {
             bottomRight: Radius.circular(mine ? 4 : 18),
           ),
         ),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-          Text(message.text, style: context.text.bodyMedium?.copyWith(color: fg)),
-          const SizedBox(height: 2),
-          Text(relative(message.sentAt, now), style: context.text.labelSmall?.copyWith(color: fg.withValues(alpha: 0.7), fontWeight: FontWeight.w500)),
-        ]),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Text(message.text, style: context.text.bodyMedium?.copyWith(color: fg)),
+            const SizedBox(height: 2),
+            Text(
+              relative(message.sentAt, now),
+              style: context.text.labelSmall?.copyWith(color: fg.withValues(alpha: 0.7), fontWeight: FontWeight.w500),
+            ),
+          ],
+        ),
       ),
     );
   }

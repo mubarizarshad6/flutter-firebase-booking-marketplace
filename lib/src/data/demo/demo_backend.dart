@@ -12,7 +12,7 @@ import 'demo_seed.dart';
 /// transitions, cancellation fees) so the demo behaves like production.
 class DemoBackend implements Backend {
   DemoBackend({DateTime Function()? clock, this.latency = const Duration(milliseconds: 350), this.autoReplies = true})
-      : _clock = clock ?? DateTime.now {
+    : _clock = clock ?? DateTime.now {
     final seed = DemoSeed(_clock().toUtc());
     _pros = {for (final p in seed.pros) p.id: p};
     _bookings = {for (final b in seed.bookings) b.id: b};
@@ -88,7 +88,8 @@ class DemoBackend implements Backend {
   Stream<Pro?> watchPro(String proId) => _watch(() => _pros[proId]);
 
   @override
-  Stream<List<Review>> watchReviews(String proId) => _watch(() => [...?_reviews[proId]]..sort((a, b) => b.createdAt.compareTo(a.createdAt)));
+  Stream<List<Review>> watchReviews(String proId) =>
+      _watch(() => [...?_reviews[proId]]..sort((a, b) => b.createdAt.compareTo(a.createdAt)));
 
   List<Interval> _busy(String proId) => _bookings.values
       .where((b) => b.proId == proId && (b.status == BookingStatus.pendingPayment || b.status.isOpen))
@@ -105,15 +106,20 @@ class DemoBackend implements Backend {
 
   @override
   Stream<List<Booking>> watchMyBookings(AppUser user) => _watch(() {
-        final mine = _bookings.values.where((b) => user.role == Role.customer ? b.customerId == user.id : b.proId == user.id).toList();
-        return mine..sort((a, b) => a.start.compareTo(b.start));
-      });
+    final mine = _bookings.values.where((b) => user.role == Role.customer ? b.customerId == user.id : b.proId == user.id).toList();
+    return mine..sort((a, b) => a.start.compareTo(b.start));
+  });
 
   @override
   Stream<Booking?> watchBooking(String bookingId) => _watch(() => _bookings[bookingId]);
 
   @override
-  Future<Checkout> createBooking({required String proId, required String serviceId, required DateTime start, required String idempotencyKey}) async {
+  Future<Checkout> createBooking({
+    required String proId,
+    required String serviceId,
+    required DateTime start,
+    required String idempotencyKey,
+  }) async {
     await _wait();
     final me = _me;
     final replay = _idempotency['${me.id}:$idempotencyKey'];
@@ -176,7 +182,16 @@ class DemoBackend implements Backend {
     }
   }
 
-  void _set(Booking b, {BookingStatus? status, Cents? captured, String? refundNote, String? lastMessage, int? unreadCustomer, int? unreadPro, bool? reviewed}) {
+  void _set(
+    Booking b, {
+    BookingStatus? status,
+    Cents? captured,
+    String? refundNote,
+    String? lastMessage,
+    int? unreadCustomer,
+    int? unreadPro,
+    bool? reviewed,
+  }) {
     _bookings[b.id] = Booking(
       id: b.id,
       customerId: b.customerId,
@@ -233,7 +248,9 @@ class DemoBackend implements Backend {
       status: BookingStatus.cancelled,
       captured: quote.fee,
       refundNote: quote.isFree
-          ? (role == Role.pro ? 'Cancelled by the pro. The card hold was released.' : 'Cancelled. The card hold was released and nothing was charged.')
+          ? (role == Role.pro
+                ? 'Cancelled by the pro. The card hold was released.'
+                : 'Cancelled. The card hold was released and nothing was charged.')
           : 'Cancelled less than 24 hours before the start. A late fee of ${quote.fee.format()} was charged; the rest of the hold was released.',
     );
   }
@@ -257,14 +274,16 @@ class DemoBackend implements Backend {
     if (rating < 1 || rating > 5) throw const BackendException('Rating must be 1 to 5');
     final pro = _pros[booking.proId]!;
     _pros[pro.id] = pro.copyWith(ratingSum: pro.ratingSum + rating, ratingCount: pro.ratingCount + 1);
-    (_reviews[pro.id] ??= []).add(Review(
-      bookingId: bookingId,
-      customerName: booking.customerName.split(' ').first,
-      rating: rating,
-      text: text.trim(),
-      serviceName: booking.serviceName,
-      createdAt: _now,
-    ));
+    (_reviews[pro.id] ??= []).add(
+      Review(
+        bookingId: bookingId,
+        customerName: booking.customerName.split(' ').first,
+        rating: rating,
+        text: text.trim(),
+        serviceName: booking.serviceName,
+        createdAt: _now,
+      ),
+    );
     _set(booking, reviewed: true);
   }
 

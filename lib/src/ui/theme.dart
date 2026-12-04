@@ -123,10 +123,17 @@ ThemeData buildTheme(Brightness brightness) {
       color: surface,
       elevation: 0,
       margin: EdgeInsets.zero,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: BorderSide(color: c.border)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: BorderSide(color: c.border),
+      ),
     ),
     filledButtonTheme: FilledButtonThemeData(
-      style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(54), shape: rounded, textStyle: text.labelLarge?.copyWith(fontSize: 16)),
+      style: FilledButton.styleFrom(
+        minimumSize: const Size.fromHeight(54),
+        shape: rounded,
+        textStyle: text.labelLarge?.copyWith(fontSize: 16),
+      ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
@@ -137,13 +144,24 @@ ThemeData buildTheme(Brightness brightness) {
         textStyle: text.labelLarge?.copyWith(fontSize: 16),
       ),
     ),
-    textButtonTheme: TextButtonThemeData(style: TextButton.styleFrom(textStyle: text.labelLarge, foregroundColor: primary)),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(textStyle: text.labelLarge, foregroundColor: primary),
+    ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: surface,
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: c.border)),
-      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: c.border)),
-      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: primary, width: 2)),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: BorderSide(color: c.border),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: BorderSide(color: c.border),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: BorderSide(color: primary, width: 2),
+      ),
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
     ),
     navigationBarTheme: NavigationBarThemeData(
@@ -177,8 +195,20 @@ extension ThemeX on BuildContext {
 ({Color bg, Color fg, IconData icon}) categoryStyle(BuildContext context, Category category) {
   final dark = Theme.of(context).brightness == Brightness.dark;
   return switch (category) {
-    Category.cleaning => (bg: dark ? const Color(0xFF1D3A33) : const Color(0xFFD7EDE6), fg: dark ? const Color(0xFF8FD3BF) : const Color(0xFF1E5B4F), icon: Icons.cleaning_services_outlined),
-    Category.handyman => (bg: dark ? const Color(0xFF232A47) : const Color(0xFFE3E6F3), fg: dark ? const Color(0xFFAEB8EE) : const Color(0xFF34407A), icon: Icons.handyman_outlined),
-    Category.dogWalking => (bg: dark ? const Color(0xFF3A3018) : const Color(0xFFF6EBD3), fg: dark ? const Color(0xFFE8C97A) : const Color(0xFF7A5A12), icon: Icons.pets_outlined),
+    Category.cleaning => (
+      bg: dark ? const Color(0xFF1D3A33) : const Color(0xFFD7EDE6),
+      fg: dark ? const Color(0xFF8FD3BF) : const Color(0xFF1E5B4F),
+      icon: Icons.cleaning_services_outlined,
+    ),
+    Category.handyman => (
+      bg: dark ? const Color(0xFF232A47) : const Color(0xFFE3E6F3),
+      fg: dark ? const Color(0xFFAEB8EE) : const Color(0xFF34407A),
+      icon: Icons.handyman_outlined,
+    ),
+    Category.dogWalking => (
+      bg: dark ? const Color(0xFF3A3018) : const Color(0xFFF6EBD3),
+      fg: dark ? const Color(0xFFE8C97A) : const Color(0xFF7A5A12),
+      icon: Icons.pets_outlined,
+    ),
   };
 }

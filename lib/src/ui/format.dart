@@ -10,7 +10,8 @@ String dayOf(DateTime utc, String timeZone) => DateFormat('EEE, MMM d', 'en_US')
 
 String longDayOf(DateTime utc, String timeZone) => DateFormat('EEEE, MMMM d', 'en_US').format(local(utc, timeZone));
 
-String whenOf(DateTime start, DateTime end, String timeZone) => '${dayOf(start, timeZone)}, ${timeOf(start, timeZone)} – ${timeOf(end, timeZone)}';
+String whenOf(DateTime start, DateTime end, String timeZone) =>
+    '${dayOf(start, timeZone)}, ${timeOf(start, timeZone)} – ${timeOf(end, timeZone)}';
 
 /// "CST", "EDT": shown next to times so nobody misreads the zone.
 String zoneAbbreviation(DateTime utc, String timeZone) => local(utc, timeZone).timeZoneName;

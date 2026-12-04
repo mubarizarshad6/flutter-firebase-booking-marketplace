@@ -17,15 +17,16 @@ class DemoSeed {
   static const proId = 'pro-rosa';
 
   static WeeklyHours _hours(List<int> days, int from, int to) => {
-        for (final d in days) d: [TimeRange(from * 60, to * 60)],
-      };
+    for (final d in days) d: [TimeRange(from * 60, to * 60)],
+  };
 
   final pros = <Pro>[
     Pro(
       id: proId,
       name: 'Rosa Delgado',
       headline: 'Deep cleans, move-outs and recurring homes',
-      bio: 'Eight years cleaning homes around Austin. I bring my own supplies, '
+      bio:
+          'Eight years cleaning homes around Austin. I bring my own supplies, '
           'fragrance-free on request, and I send before-and-after photos for move-outs.',
       category: Category.cleaning,
       city: 'Austin, TX',
@@ -45,7 +46,8 @@ class DemoSeed {
       id: 'pro-marcus',
       name: 'Marcus Bell',
       headline: 'TV mounting, furniture assembly, small repairs',
-      bio: 'Licensed and insured. I mount TVs on drywall, brick and stone, assemble anything flat-packed, '
+      bio:
+          'Licensed and insured. I mount TVs on drywall, brick and stone, assemble anything flat-packed, '
           'and fix the small jobs that pile up.',
       category: Category.handyman,
       city: 'Austin, TX',
@@ -65,7 +67,8 @@ class DemoSeed {
       id: 'pro-priya',
       name: 'Priya Shah',
       headline: 'Walks and drop-ins for dogs of every size',
-      bio: 'Pet first aid certified. Small groups only, never more than two dogs at once, '
+      bio:
+          'Pet first aid certified. Small groups only, never more than two dogs at once, '
           'with a photo update after every walk.',
       category: Category.dogWalking,
       city: 'Austin, TX',
@@ -143,7 +146,20 @@ class DemoSeed {
     return tz.TZDateTime(chicago, today.year, today.month, today.day + daysFromNow, hour).toUtc();
   }
 
-  Booking _booking(String id, {required String customerId, required String customerName, required Pro pro, required String serviceId, required DateTime start, required BookingStatus status, Cents captured = Cents.zero, String? lastMessage, int unreadCustomer = 0, int unreadPro = 0, bool reviewed = false}) {
+  Booking _booking(
+    String id, {
+    required String customerId,
+    required String customerName,
+    required Pro pro,
+    required String serviceId,
+    required DateTime start,
+    required BookingStatus status,
+    Cents captured = Cents.zero,
+    String? lastMessage,
+    int unreadCustomer = 0,
+    int unreadPro = 0,
+    bool reviewed = false,
+  }) {
     final s = pro.service(serviceId)!;
     return Booking(
       id: id,
@@ -171,39 +187,144 @@ class DemoSeed {
   late final Pro marcus = pros[1];
 
   late final List<Booking> bookings = [
-    _booking('bk-tv', customerId: customerId, customerName: customerName, pro: marcus, serviceId: 'tv', start: _at(2, 10), status: BookingStatus.accepted,
-        lastMessage: "I'll bring a stud finder and anchors for brick.", unreadCustomer: 1),
-    _booking('bk-clean-past', customerId: customerId, customerName: customerName, pro: rosa, serviceId: 'standard', start: _at(-6, 9), status: BookingStatus.completed,
-        captured: const Cents(12000)),
-    _booking('bk-leo', customerId: 'cust-leo', customerName: 'Leo Park', pro: rosa, serviceId: 'deep', start: _at(1, 13), status: BookingStatus.requested),
-    _booking('bk-maya', customerId: 'cust-maya', customerName: 'Maya Chen', pro: rosa, serviceId: 'standard', start: _at(3, 9), status: BookingStatus.accepted,
-        lastMessage: 'Parking is in the driveway, gate code 2210.', unreadPro: 1),
-    _booking('bk-sam', customerId: 'cust-sam', customerName: 'Sam Rivera', pro: rosa, serviceId: 'moveout', start: _at(-2, 9), status: BookingStatus.completed,
-        captured: const Cents(32000), reviewed: true),
-    _booking('bk-jo', customerId: 'cust-jo', customerName: 'Jo Bennett', pro: rosa, serviceId: 'standard', start: _at(-4, 14), status: BookingStatus.completed,
-        captured: const Cents(12000), reviewed: true),
+    _booking(
+      'bk-tv',
+      customerId: customerId,
+      customerName: customerName,
+      pro: marcus,
+      serviceId: 'tv',
+      start: _at(2, 10),
+      status: BookingStatus.accepted,
+      lastMessage: "I'll bring a stud finder and anchors for brick.",
+      unreadCustomer: 1,
+    ),
+    _booking(
+      'bk-clean-past',
+      customerId: customerId,
+      customerName: customerName,
+      pro: rosa,
+      serviceId: 'standard',
+      start: _at(-6, 9),
+      status: BookingStatus.completed,
+      captured: const Cents(12000),
+    ),
+    _booking(
+      'bk-leo',
+      customerId: 'cust-leo',
+      customerName: 'Leo Park',
+      pro: rosa,
+      serviceId: 'deep',
+      start: _at(1, 13),
+      status: BookingStatus.requested,
+    ),
+    _booking(
+      'bk-maya',
+      customerId: 'cust-maya',
+      customerName: 'Maya Chen',
+      pro: rosa,
+      serviceId: 'standard',
+      start: _at(3, 9),
+      status: BookingStatus.accepted,
+      lastMessage: 'Parking is in the driveway, gate code 2210.',
+      unreadPro: 1,
+    ),
+    _booking(
+      'bk-sam',
+      customerId: 'cust-sam',
+      customerName: 'Sam Rivera',
+      pro: rosa,
+      serviceId: 'moveout',
+      start: _at(-2, 9),
+      status: BookingStatus.completed,
+      captured: const Cents(32000),
+      reviewed: true,
+    ),
+    _booking(
+      'bk-jo',
+      customerId: 'cust-jo',
+      customerName: 'Jo Bennett',
+      pro: rosa,
+      serviceId: 'standard',
+      start: _at(-4, 14),
+      status: BookingStatus.completed,
+      captured: const Cents(12000),
+      reviewed: true,
+    ),
   ];
 
   late final Map<String, List<ChatMessage>> messages = {
     'bk-tv': [
-      ChatMessage(id: 'm1', senderId: customerId, text: "Hi Marcus, the TV is a 65 inch and the wall is brick. Is that okay?", sentAt: now.subtract(const Duration(hours: 5))),
-      ChatMessage(id: 'm2', senderId: marcus.id, text: 'No problem at all. Do you want the cables hidden in the wall or in a raceway?', sentAt: now.subtract(const Duration(hours: 4, minutes: 40))),
-      ChatMessage(id: 'm3', senderId: customerId, text: 'A raceway is fine, thanks.', sentAt: now.subtract(const Duration(hours: 4, minutes: 31))),
-      ChatMessage(id: 'm4', senderId: marcus.id, text: "I'll bring a stud finder and anchors for brick.", sentAt: now.subtract(const Duration(minutes: 22))),
+      ChatMessage(
+        id: 'm1',
+        senderId: customerId,
+        text: 'Hi Marcus, the TV is a 65 inch and the wall is brick. Is that okay?',
+        sentAt: now.subtract(const Duration(hours: 5)),
+      ),
+      ChatMessage(
+        id: 'm2',
+        senderId: marcus.id,
+        text: 'No problem at all. Do you want the cables hidden in the wall or in a raceway?',
+        sentAt: now.subtract(const Duration(hours: 4, minutes: 40)),
+      ),
+      ChatMessage(
+        id: 'm3',
+        senderId: customerId,
+        text: 'A raceway is fine, thanks.',
+        sentAt: now.subtract(const Duration(hours: 4, minutes: 31)),
+      ),
+      ChatMessage(
+        id: 'm4',
+        senderId: marcus.id,
+        text: "I'll bring a stud finder and anchors for brick.",
+        sentAt: now.subtract(const Duration(minutes: 22)),
+      ),
     ],
     'bk-maya': [
-      ChatMessage(id: 'm5', senderId: 'cust-maya', text: 'Parking is in the driveway, gate code 2210.', sentAt: now.subtract(const Duration(hours: 1))),
+      ChatMessage(
+        id: 'm5',
+        senderId: 'cust-maya',
+        text: 'Parking is in the driveway, gate code 2210.',
+        sentAt: now.subtract(const Duration(hours: 1)),
+      ),
     ],
   };
 
   late final Map<String, List<Review>> reviews = {
     proId: [
-      Review(bookingId: 'bk-sam', customerName: 'Sam', rating: 5, text: 'The apartment looked better than when I moved in. Got my full deposit back.', serviceName: 'Move-out clean', createdAt: now.subtract(const Duration(days: 2))),
-      Review(bookingId: 'bk-jo', customerName: 'Jo', rating: 5, text: 'On time, thorough and lovely to deal with.', serviceName: 'Standard clean', createdAt: now.subtract(const Duration(days: 4))),
-      Review(bookingId: 'old-1', customerName: 'Chris', rating: 4, text: 'Great clean. Ran about 15 minutes late but texted ahead.', serviceName: 'Deep clean', createdAt: now.subtract(const Duration(days: 12))),
+      Review(
+        bookingId: 'bk-sam',
+        customerName: 'Sam',
+        rating: 5,
+        text: 'The apartment looked better than when I moved in. Got my full deposit back.',
+        serviceName: 'Move-out clean',
+        createdAt: now.subtract(const Duration(days: 2)),
+      ),
+      Review(
+        bookingId: 'bk-jo',
+        customerName: 'Jo',
+        rating: 5,
+        text: 'On time, thorough and lovely to deal with.',
+        serviceName: 'Standard clean',
+        createdAt: now.subtract(const Duration(days: 4)),
+      ),
+      Review(
+        bookingId: 'old-1',
+        customerName: 'Chris',
+        rating: 4,
+        text: 'Great clean. Ran about 15 minutes late but texted ahead.',
+        serviceName: 'Deep clean',
+        createdAt: now.subtract(const Duration(days: 12)),
+      ),
     ],
     'pro-marcus': [
-      Review(bookingId: 'old-2', customerName: 'Nina', rating: 5, text: 'Mounted a TV on brick and hid every cable. Very tidy.', serviceName: 'TV mounting', createdAt: now.subtract(const Duration(days: 8))),
+      Review(
+        bookingId: 'old-2',
+        customerName: 'Nina',
+        rating: 5,
+        text: 'Mounted a TV on brick and hid every cable. Very tidy.',
+        serviceName: 'TV mounting',
+        createdAt: now.subtract(const Duration(days: 8)),
+      ),
     ],
   };
 

@@ -15,7 +15,14 @@ class AppUser {
 }
 
 class Review {
-  const Review({required this.bookingId, required this.customerName, required this.rating, required this.text, required this.serviceName, required this.createdAt});
+  const Review({
+    required this.bookingId,
+    required this.customerName,
+    required this.rating,
+    required this.text,
+    required this.serviceName,
+    required this.createdAt,
+  });
 
   final String bookingId;
   final String customerName;
@@ -75,7 +82,12 @@ abstract interface class Backend {
 
   /// Creates the booking and returns what is needed to authorise the card.
   /// Repeating a call with the same [idempotencyKey] returns the same booking.
-  Future<Checkout> createBooking({required String proId, required String serviceId, required DateTime start, required String idempotencyKey});
+  Future<Checkout> createBooking({
+    required String proId,
+    required String serviceId,
+    required DateTime start,
+    required String idempotencyKey,
+  });
 
   Future<void> respond(String bookingId, {required bool accept});
   Future<void> cancel(String bookingId);

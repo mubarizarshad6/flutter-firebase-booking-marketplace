@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -54,13 +55,19 @@ class _BookScreenState extends ConsumerState<BookScreen> {
       );
       if (!mounted) return;
       final outcome = backend is DemoBackend
-          ? await showDemoCardSheet(context, amount: service.price, proName: pro.name, onAuthorise: () => backend.confirmAuthorization(checkout.bookingId))
+          ? await showDemoCardSheet(
+              context,
+              amount: service.price,
+              proName: pro.name,
+              onAuthorise: () => backend.confirmAuthorization(checkout.bookingId),
+            )
           : await StripePaymentGateway().authorise(checkout: checkout, amount: service.price);
       if (!mounted) return;
       if (outcome == PaymentOutcome.authorised) {
         context.go('/bookings');
-        context.push('/booking/${checkout.bookingId}');
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Request sent to ${pro.name.split(' ').first}. Your card is on hold, not charged.')));
+        unawaited(context.push('/booking/${checkout.bookingId}'));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('Request sent to ${pro.name.split(' ').first}. Your card is on hold, not charged.')));
       }
     } on BackendException catch (e) {
       if (!mounted) return;
@@ -95,49 +102,73 @@ class _BookScreenState extends ConsumerState<BookScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(service.name)),
       body: Constrained(
-        child: ListView(padding: const EdgeInsets.fromLTRB(20, 4, 20, 140), children: [
-          Row(children: [
-            ProAvatar(pro: pro, size: 44),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(pro.name, style: context.text.titleSmall),
-                Text('${duration(service.durationMinutes)}, ${service.price.format()}', style: context.text.bodySmall),
-              ]),
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 4, 20, 140),
+          children: [
+            Row(
+              children: [
+                ProAvatar(pro: pro, size: 44),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(pro.name, style: context.text.titleSmall),
+                      Text('${duration(service.durationMinutes)}, ${service.price.format()}', style: context.text.bodySmall),
+                    ],
+                  ),
+                ),
+              ],
             ),
-          ]),
-          const SizedBox(height: 24),
-          SectionTitle('Pick a time', trailing: Text('${pro.city.split(',').first} time (${zoneAbbreviation(now, pro.timeZone)})', style: context.text.bodySmall)),
-          if (busy.isLoading)
-            const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator()))
-          else
-            SlotBoard(slots: slots, timeZone: pro.timeZone, selected: slot, onSelected: (t) => setState(() => _slot = t)),
-          const SizedBox(height: 8),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('Summary', style: context.text.titleSmall),
-                const SizedBox(height: 8),
-                LineItem(service.name, service.price.format()),
-                LineItem('When', slot == null ? 'Choose a time' : whenOf(slot, slot.add(Duration(minutes: service.durationMinutes)), pro.timeZone), muted: slot == null),
-                const Divider(height: 20),
-                LineItem('Held on your card today', service.price.format(), strong: true),
-                const LineItem('Charged', 'When the job is done', muted: true),
-              ]),
+            const SizedBox(height: 24),
+            SectionTitle(
+              'Pick a time',
+              trailing: Text('${pro.city.split(',').first} time (${zoneAbbreviation(now, pro.timeZone)})', style: context.text.bodySmall),
             ),
-          ),
-          const SizedBox(height: 14),
-          NoteBox(
-            icon: Icons.event_available_outlined,
-            title: 'Free cancellation until 24 hours before',
-            body: 'After that, cancelling costs ${lateFee.format()} (25%). If the pro cancels or declines, you pay nothing.',
-          ),
-        ]),
+            if (busy.isLoading)
+              const Padding(
+                padding: EdgeInsets.all(24),
+                child: Center(child: CircularProgressIndicator()),
+              )
+            else
+              SlotBoard(slots: slots, timeZone: pro.timeZone, selected: slot, onSelected: (t) => setState(() => _slot = t)),
+            const SizedBox(height: 8),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Summary', style: context.text.titleSmall),
+                    const SizedBox(height: 8),
+                    LineItem(service.name, service.price.format()),
+                    LineItem(
+                      'When',
+                      slot == null ? 'Choose a time' : whenOf(slot, slot.add(Duration(minutes: service.durationMinutes)), pro.timeZone),
+                      muted: slot == null,
+                    ),
+                    const Divider(height: 20),
+                    LineItem('Held on your card today', service.price.format(), strong: true),
+                    const LineItem('Charged', 'When the job is done', muted: true),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 14),
+            NoteBox(
+              icon: Icons.event_available_outlined,
+              title: 'Free cancellation until 24 hours before',
+              body: 'After that, cancelling costs ${lateFee.format()} (25%). If the pro cancels or declines, you pay nothing.',
+            ),
+          ],
+        ),
       ),
       bottomNavigationBar: SafeArea(
         child: Container(
-          decoration: BoxDecoration(color: context.scheme.surface, border: Border(top: BorderSide(color: context.colors.border))),
+          decoration: BoxDecoration(
+            color: context.scheme.surface,
+            border: Border(top: BorderSide(color: context.colors.border)),
+          ),
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
           child: Constrained(
             child: FilledButton(

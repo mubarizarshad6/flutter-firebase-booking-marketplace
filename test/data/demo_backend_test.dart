@@ -25,7 +25,13 @@ void main() {
 
   Future<DateTime> firstSlot(Pro pro, String serviceId) async {
     final busy = await backend.busyTimes(pro.id);
-    return availableSlots(weeklyHours: pro.weeklyHours, timeZone: pro.timeZone, durationMinutes: pro.service(serviceId)!.durationMinutes, now: clock, busy: busy).first;
+    return availableSlots(
+      weeklyHours: pro.weeklyHours,
+      timeZone: pro.timeZone,
+      durationMinutes: pro.service(serviceId)!.durationMinutes,
+      now: clock,
+      busy: busy,
+    ).first;
   }
 
   Future<Booking> booking(String id) async => (await backend.watchBooking(id).first)!;
