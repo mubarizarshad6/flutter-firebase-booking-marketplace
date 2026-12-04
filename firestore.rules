@@ -1,0 +1,135 @@
+rules_version = '2';
+
+// Handy security rules.
+//
+// Principles
+//  * Money and booking state are written only by Cloud Functions (Admin SDK,
+//    which bypasses these rules). No client can create a booking, change a
+//    status, a price, a payment, a rating or a Stripe flag.
+//  * A booking and its chat are visible only to its customer and its pro.
+//  * Pros edit their own public profile, but never rating or payout fields.
+//  * Everything not allowed below is denied.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isUser(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function isString(v, min, max) {
+      return v is string && v.size() >= min && v.size() <= max;
+    }
+
+    function participant(booking) {
+      return signedIn() && (booking.customerId == request.auth.uid || booking.proId == request.auth.uid);
+    }
+
+    // ---------------------------------------------------------------- users
+
+    match /users/{uid} {
+      allow read: if isUser(uid);
+      allow create, update: if isUser(uid)
+        && request.resource.data.keys().hasOnly(['displayName', 'role'])
+        && isString(request.resource.data.displayName, 1, 60)
+        && request.resource.data.role in ['customer', 'pro'];
+
+      // Push tokens. The document id is the FCM token.
+      match /tokens/{token} {
+        allow read, delete: if isUser(uid);
+        allow create, update: if isUser(uid)
+          && request.resource.data.keys().hasOnly(['platform', 'updatedAt'])
+          && request.resource.data.platform in ['ios', 'android', 'web']
+          && request.resource.data.updatedAt == request.time;
+      }
+    }
+
+    // ---------------------------------------------------------------- pros
+
+    function validProfile(p) {
+      return isString(p.name, 2, 60)
+        && isString(p.headline, 0, 80)
+        && isString(p.bio, 0, 1000)
+        && isString(p.city, 1, 60)
+        && isString(p.timeZone, 3, 40)
+        && p.category in ['cleaning', 'handyman', 'dogWalking']
+        && p.services is list && p.services.size() >= 1 && p.services.size() <= 10
+        && p.weeklyHours is map
+        && p.timeOff is list && p.timeOff.size() <= 30;
+    }
+
+    match /pros/{proId} {
+      allow read: if signedIn();
+      allow create: if isUser(proId)
+        && validProfile(request.resource.data)
+        && request.resource.data.ratingSum == 0
+        && request.resource.data.ratingCount == 0
+        && request.resource.data.chargesEnabled == false
+        && request.resource.data.payoutsEnabled == false;
+      allow update: if isUser(proId)
+        && validProfile(request.resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['name', 'headline', 'bio', 'category', 'city', 'timeZone', 'services', 'weeklyHours', 'timeOff']);
+      allow delete: if false;
+    }
+
+    // Stripe account id and payout history. Read by the pro, written by functions.
+    match /proPrivate/{proId}/{document=**} {
+      allow read: if isUser(proId);
+      allow write: if false;
+    }
+
+    // ---------------------------------------------------------------- bookings
+
+    match /bookings/{bookingId} {
+      allow read: if participant(resource.data);
+
+      // The only client write: clearing your own unread counter.
+      allow update: if participant(resource.data)
+        && (
+          (request.auth.uid == resource.data.customerId
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['unreadCustomer'])
+            && request.resource.data.unreadCustomer == 0)
+          ||
+          (request.auth.uid == resource.data.proId
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['unreadPro'])
+            && request.resource.data.unreadPro == 0)
+        );
+
+      allow create, delete: if false;
+
+      match /messages/{messageId} {
+        function booking() {
+          return get(/databases/$(database)/documents/bookings/$(bookingId)).data;
+        }
+
+        allow read: if participant(booking());
+        allow create: if participant(booking())
+          && booking().status in ['requested', 'accepted', 'completed']
+          && request.resource.data.keys().hasOnly(['senderId', 'text', 'sentAt'])
+          && request.resource.data.senderId == request.auth.uid
+          && isString(request.resource.data.text, 1, 2000)
+          && request.resource.data.sentAt == request.time;
+        allow update, delete: if false;
+      }
+    }
+
+    // ---------------------------------------------------------------- read-only
+
+    match /reviews/{bookingId} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+
+    // Slot locks and processed webhook events: functions only.
+    match /locks/{id} {
+      allow read, write: if false;
+    }
+    match /stripeEvents/{id} {
+      allow read, write: if false;
+    }
+  }
+}
