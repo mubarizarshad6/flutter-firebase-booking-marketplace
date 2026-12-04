@@ -164,6 +164,7 @@ class Booking {
     required this.proName,
     required this.serviceId,
     required this.serviceName,
+    required this.timeZone,
     required this.start,
     required this.end,
     required this.price,
@@ -184,6 +185,9 @@ class Booking {
   final String proName;
   final String serviceId;
   final String serviceName;
+
+  /// The pro's zone: times are shown where the job happens.
+  final String timeZone;
   final DateTime start;
   final DateTime end;
   final Cents price;

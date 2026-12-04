@@ -59,7 +59,7 @@ beforeEach(async () => {
   });
 });
 
-describe('users and push tokens', () => {
+describe('users and push devices', () => {
   it('each user reads and writes only their own profile, with known fields', async () => {
     await assertSucceeds(getDoc(doc(as('dana'), 'users/dana')));
     await assertFails(getDoc(doc(as('leo'), 'users/dana')));
@@ -68,10 +68,10 @@ describe('users and push tokens', () => {
     await assertFails(setDoc(doc(as('leo'), 'users/leo'), { displayName: 'Leo', role: 'customer', isStaff: true }));
   });
 
-  it('push tokens belong to their user and carry a server timestamp', async () => {
-    await assertSucceeds(setDoc(doc(as('dana'), 'users/dana/tokens/tok1'), { platform: 'ios', updatedAt: serverTimestamp() }));
-    await assertFails(setDoc(doc(as('leo'), 'users/dana/tokens/tok2'), { platform: 'ios', updatedAt: serverTimestamp() }));
-    await assertFails(getDoc(doc(as('leo'), 'users/dana/tokens/tok1')));
+  it('push devices belong to their user and carry a server timestamp', async () => {
+    await assertSucceeds(setDoc(doc(as('dana'), 'users/dana/devices/fid1'), { platform: 'ios', updatedAt: serverTimestamp() }));
+    await assertFails(setDoc(doc(as('leo'), 'users/dana/devices/fid2'), { platform: 'ios', updatedAt: serverTimestamp() }));
+    await assertFails(getDoc(doc(as('leo'), 'users/dana/devices/fid1')));
   });
 });
 

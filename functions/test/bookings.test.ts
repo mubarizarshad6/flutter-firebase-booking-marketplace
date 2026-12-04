@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { cancelBooking, completeBooking, createBooking, respondToBooking, submitReview } from '../src/handlers/bookings.js';
+import { cancelBooking, completeBooking, createBooking, proSchedule, respondToBooking, submitReview } from '../src/handlers/bookings.js';
 import { hourly, onMessageCreated } from '../src/handlers/messaging.js';
 import { handleStripeEvent, startOnboarding } from '../src/handlers/stripe.js';
 import type { PaymentEvent } from '../src/ports.js';
@@ -107,12 +107,12 @@ describe('creating a booking', () => {
 describe('Stripe webhook events', () => {
   it('moves the booking to requested once the card is authorised, and tells the pro', async () => {
     const t = makeCtx();
-    await db().doc(`users/${PRO}/tokens/tok-rosa`).set({ platform: 'ios' });
+    await db().doc(`users/${PRO}/devices/fid-rosa`).set({ platform: 'ios' });
     const { bookingId } = await book(t.ctx, DANA);
 
     expect(await handleStripeEvent(t.ctx, authorised(bookingId))).toBe('processed');
     expect(await booking(bookingId)).toMatchObject({ status: 'requested' });
-    expect(t.messenger.sent.at(-1)).toMatchObject({ tokens: ['tok-rosa'], message: { title: 'New booking request' } });
+    expect(t.messenger.sent.at(-1)).toMatchObject({ fids: ['fid-rosa'], message: { title: 'New booking request' } });
   });
 
   it('ignores replays and events that arrive after the booking moved on', async () => {
@@ -229,17 +229,17 @@ describe('completing and reviewing', () => {
 });
 
 describe('chat, reminders and housekeeping', () => {
-  it('counts unread messages for the other side and pushes to their devices, forgetting dead tokens', async () => {
+  it('counts unread messages for the other side and pushes to their devices, forgetting unknown ones', async () => {
     const t = makeCtx();
     const bookingId = await acceptedBooking(t);
-    await db().doc(`users/${PRO}/tokens/live`).set({ platform: 'ios' });
-    await db().doc(`users/${PRO}/tokens/dead`).set({ platform: 'android' });
+    await db().doc(`users/${PRO}/devices/live`).set({ platform: 'ios' });
+    await db().doc(`users/${PRO}/devices/dead`).set({ platform: 'android' });
     t.messenger.invalid.add('dead');
 
     await onMessageCreated(t.ctx, bookingId, { senderId: DANA, text: 'The side gate is unlocked.' });
     expect(await booking(bookingId)).toMatchObject({ unreadPro: 1, unreadCustomer: 0, lastMessage: 'The side gate is unlocked.' });
     expect(t.messenger.sent.at(-1)?.message).toMatchObject({ title: 'Dana Whitfield', body: 'The side gate is unlocked.' });
-    expect((await db().collection(`users/${PRO}/tokens`).get()).docs.map((d) => d.id)).toEqual(['live']);
+    expect((await db().collection(`users/${PRO}/devices`).get()).docs.map((d) => d.id)).toEqual(['live']);
   });
 
   it('sends one reminder about 24 hours ahead and expires abandoned payments', async () => {
@@ -266,5 +266,17 @@ describe('Stripe Connect onboarding', () => {
     expect(first.url).toContain(encodeURIComponent('https://handy.test/return'));
     expect((await db().doc(`proPrivate/${PRO}`).get()).data()).toEqual({ stripeAccountId: 'acct_pro-rosa' });
     await expect(startOnboarding(t.ctx, DANA, null)).rejects.toMatchObject({ code: 'not-found' });
+  });
+});
+
+describe('public schedule', () => {
+  it('shows open bookings as bare time ranges, without customer details', async () => {
+    const t = makeCtx();
+    await book(t.ctx, DANA, '2026-12-07T15:00:00Z');
+    const cancelled = (await book(t.ctx, LEO, '2026-12-08T15:00:00Z')).bookingId;
+    await cancelBooking(t.ctx, LEO, { bookingId: cancelled });
+
+    const { busy } = await proSchedule(t.ctx, { proId: PRO });
+    expect(busy).toEqual([{ start: '2026-12-07T15:00:00.000Z', end: '2026-12-07T17:00:00.000Z' }]);
   });
 });

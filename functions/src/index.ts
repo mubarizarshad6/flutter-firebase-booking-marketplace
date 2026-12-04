@@ -7,7 +7,7 @@ import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { defineSecret, defineString } from 'firebase-functions/params';
 
 import { fcmMessenger, stripePayments } from './adapters.js';
-import { cancelBooking, completeBooking, createBooking, respondToBooking, submitReview } from './handlers/bookings.js';
+import { cancelBooking, completeBooking, createBooking, proSchedule, respondToBooking, submitReview } from './handlers/bookings.js';
 import { hourly, onMessageCreated } from './handlers/messaging.js';
 import { assertSignedIn, handleStripeEvent, startOnboarding } from './handlers/stripe.js';
 import type { Ctx } from './ports.js';
@@ -38,6 +38,10 @@ type Data = Record<string, unknown>;
 export const bookingCreate = onCall<Data>({ secrets, enforceAppCheck: false }, (req) =>
   createBooking(ctx(), assertSignedIn(req.auth?.uid), req.data ?? {}),
 );
+export const scheduleGet = onCall<Data>({ secrets }, (req) => {
+  assertSignedIn(req.auth?.uid);
+  return proSchedule(ctx(), req.data ?? {});
+});
 export const bookingRespond = onCall<Data>({ secrets }, (req) => respondToBooking(ctx(), assertSignedIn(req.auth?.uid), req.data ?? {}));
 export const bookingCancel = onCall<Data>({ secrets }, (req) => cancelBooking(ctx(), assertSignedIn(req.auth?.uid), req.data ?? {}));
 export const bookingComplete = onCall<Data>({ secrets }, (req) => completeBooking(ctx(), assertSignedIn(req.auth?.uid), req.data ?? {}));

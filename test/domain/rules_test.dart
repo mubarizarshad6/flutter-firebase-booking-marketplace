@@ -11,6 +11,7 @@ Booking booking({BookingStatus status = BookingStatus.accepted, required DateTim
       proName: 'Rosa Delgado',
       serviceId: 's1',
       serviceName: 'Standard clean',
+      timeZone: 'America/Chicago',
       start: start,
       end: start.add(const Duration(hours: 2)),
       price: const Cents(12000),

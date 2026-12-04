@@ -57,11 +57,11 @@ export class FakePayments implements Payments {
 }
 
 export class FakeMessenger implements Messenger {
-  readonly sent: { tokens: string[]; message: PushMessage }[] = [];
+  readonly sent: { fids: string[]; message: PushMessage }[] = [];
   invalid = new Set<string>();
-  async send(tokens: string[], message: PushMessage) {
-    this.sent.push({ tokens, message });
-    return { invalidTokens: tokens.filter((t) => this.invalid.has(t)) };
+  async send(fids: string[], message: PushMessage) {
+    this.sent.push({ fids, message });
+    return { invalidDevices: fids.filter((t) => this.invalid.has(t)) };
   }
 }
 

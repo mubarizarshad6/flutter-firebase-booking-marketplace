@@ -41,8 +41,8 @@ export interface PushMessage {
 }
 
 export interface Messenger {
-  /** Returns tokens the push service says are no longer valid. */
-  send(tokens: string[], message: PushMessage): Promise<{ invalidTokens: string[] }>;
+  /** Sends to Firebase Installation IDs; returns the ones FCM no longer knows. */
+  send(fids: string[], message: PushMessage): Promise<{ invalidDevices: string[] }>;
 }
 
 export interface Ctx {

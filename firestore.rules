@@ -37,8 +37,8 @@ service cloud.firestore {
         && isString(request.resource.data.displayName, 1, 60)
         && request.resource.data.role in ['customer', 'pro'];
 
-      // Push tokens. The document id is the FCM token.
-      match /tokens/{token} {
+      // Devices registered for push. The document id is the Firebase Installation ID.
+      match /devices/{fid} {
         allow read, delete: if isUser(uid);
         allow create, update: if isUser(uid)
           && request.resource.data.keys().hasOnly(['platform', 'updatedAt'])

@@ -256,3 +256,25 @@ export async function submitReview(ctx: Ctx, uid: string, input: Record<string, 
   });
   return { ok: true };
 }
+
+/**
+ * Busy times for a pro over the booking horizon, for the app's slot picker.
+ * Customers cannot read other people's bookings, so this returns only time
+ * ranges: no names, prices or ids.
+ */
+export async function proSchedule(ctx: Ctx, input: Record<string, unknown>) {
+  const proId = str(input.proId, 'proId');
+  const now = ctx.now();
+  const until = new Date(now.getTime() + 8 * 86_400_000);
+  const snap = await ctx.db
+    .collection('bookings')
+    .where('proId', '==', proId)
+    .where('start', '>=', ts(new Date(now.getTime() - 86_400_000)))
+    .where('start', '<', ts(until))
+    .get();
+  const busy = snap.docs
+    .map((d) => d.data() as BookingDoc)
+    .filter((b) => ['pendingPayment', 'requested', 'accepted'].includes(b.status))
+    .map((b) => ({ start: b.start.toDate().toISOString(), end: b.end.toDate().toISOString() }));
+  return { busy };
+}

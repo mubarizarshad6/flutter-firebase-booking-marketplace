@@ -70,18 +70,19 @@ export function stripePayments(secretKey: string, webhookSecret: string): Paymen
   };
 }
 
-const INVALID_TOKEN_CODES = new Set(['messaging/registration-token-not-registered', 'messaging/invalid-registration-token']);
+// Only errors that mean the device is gone. A malformed message must never cause valid devices to be forgotten.
+const UNKNOWN_DEVICE_CODES = new Set(['messaging/registration-token-not-registered', 'messaging/invalid-registration-token']);
 
 export const fcmMessenger: Messenger = {
-  async send(tokens, message) {
+  async send(fids, message) {
     const result = await getMessaging().sendEachForMulticast({
-      tokens,
+      fids,
       notification: { title: message.title, body: message.body },
       data: message.data,
       apns: { payload: { aps: { sound: 'default' } } },
       android: { priority: 'high' },
     });
-    const invalidTokens = result.responses.flatMap((r, i) => (!r.success && r.error && INVALID_TOKEN_CODES.has(r.error.code) ? [tokens[i]!] : []));
-    return { invalidTokens };
+    const invalidDevices = result.responses.flatMap((r, i) => (!r.success && r.error && UNKNOWN_DEVICE_CODES.has(r.error.code) ? [fids[i]!] : []));
+    return { invalidDevices };
   },
 };

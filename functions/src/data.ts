@@ -59,7 +59,7 @@ export const refs = (db: Firestore) => ({
   booking: (id: string) => db.doc(`bookings/${id}`) as DocumentReference<BookingDoc>,
   lock: (proId: string, cell: number) => db.doc(`locks/${proId}_${cell}`),
   user: (id: string) => db.doc(`users/${id}`),
-  tokens: (uid: string) => db.collection(`users/${uid}/tokens`),
+  devices: (uid: string) => db.collection(`users/${uid}/devices`),
   review: (bookingId: string) => db.doc(`reviews/${bookingId}`),
   event: (id: string) => db.doc(`stripeEvents/${id}`),
   payout: (proId: string, payoutId: string) => db.doc(`proPrivate/${proId}/payouts/${payoutId}`),
@@ -83,14 +83,17 @@ export async function releaseLocks(db: Firestore, booking: Pick<BookingDoc, 'pro
   });
 }
 
-/** Sends a push to every device of a user and forgets tokens FCM rejects. Never throws. */
+/**
+ * Sends a push to every registered device of a user (by Firebase Installation
+ * ID) and forgets devices FCM no longer knows. Never throws.
+ */
 export async function notify(ctx: Ctx, uid: string, message: PushMessage): Promise<void> {
   try {
-    const snap = await refs(ctx.db).tokens(uid).get();
-    const tokens = snap.docs.map((d) => d.id);
-    if (!tokens.length) return;
-    const { invalidTokens } = await ctx.messenger.send(tokens, message);
-    await Promise.all(invalidTokens.map((t) => refs(ctx.db).tokens(uid).doc(t).delete()));
+    const snap = await refs(ctx.db).devices(uid).get();
+    const devices = snap.docs.map((d) => d.id);
+    if (!devices.length) return;
+    const { invalidDevices } = await ctx.messenger.send(devices, message);
+    await Promise.all(invalidDevices.map((id) => refs(ctx.db).devices(uid).doc(id).delete()));
   } catch (error) {
     // A failed notification must never fail the booking action that caused it.
     console.warn(JSON.stringify({ message: 'push_failed', uid, error: String(error) }));
