@@ -1,4 +1,17 @@
-# Handy: a two-sided booking marketplace in Flutter and Firebase
+<p align="center">
+  <img src="docs/media/banner.png" alt="Handy, a booking marketplace for iOS, Android and web" width="100%">
+</p>
+
+<h1 align="center">Handy</h1>
+<p align="center"><b>A two-sided booking marketplace in Flutter and Firebase</b></p>
+
+<p align="center">
+  <a href="https://github.com/mubarizarshad6/flutter-firebase-booking-marketplace/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/mubarizarshad6/flutter-firebase-booking-marketplace/actions/workflows/ci.yml/badge.svg"></a>
+  <img alt="Flutter 3.50" src="https://img.shields.io/badge/Flutter-3.50-02569B?logo=flutter&logoColor=white">
+  <img alt="Firebase" src="https://img.shields.io/badge/Firebase-Firestore%20%2B%20Functions-FFCA28?logo=firebase&logoColor=black">
+  <img alt="Stripe Connect" src="https://img.shields.io/badge/Stripe-Connect-635BFF?logo=stripe&logoColor=white">
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-blue"></a>
+</p>
 
 Customers book local pros (cleaners, handymen, dog walkers), pay in the app and chat with them. Pros accept jobs, get paid out through **Stripe Connect** and see their earnings. One **Flutter** codebase for iOS, Android and web, on a **Firebase** backend: Firestore, Cloud Functions, Auth and Cloud Messaging.
 
@@ -6,10 +19,56 @@ It runs in **demo mode with zero setup**: a built-in backend applies the same ru
 
 > This is a public sample project by Mubariz Arshad, written to show how I build marketplace apps with payments. It is not client work. All people, businesses and reviews in the demo are fictional.
 
-<p>
-  <img src="docs/screenshots/discover.png" width="420" alt="Discover screen listing pros with ratings, prices and next available time" />
-  <img src="docs/screenshots/slot-board.png" width="420" alt="Slot board with days, open-slot counts and time chips, plus a price summary" />
+## See it in action
+
+<table>
+  <tr>
+    <td width="40%" align="center"><img src="docs/media/demo.gif" alt="Choosing a cleaner, a service and a time, then authorising a $240 hold and waiting for the pro to confirm" width="320"></td>
+    <td>
+
+**From search to a card hold**
+
+1. Pick a pro, then a service. Prices and reviews are on the profile.
+2. The slot board shows only times that are really free, in the pro's time zone.
+3. The card is **held**, not charged. The cancellation terms are shown before booking.
+4. The booking waits for the pro, who sees what they will earn after the 10% fee.
+
+<sub>Recorded from the web build in demo mode, at real speed.</sub>
+
+</td>
+  </tr>
+</table>
+
+**Customer side**
+
+<p align="center">
+  <img src="docs/media/customer-screens.png" alt="Six customer screens: find a pro, choose a service, pick a time, hold the card, wait for the pro, and chat" width="100%">
 </p>
+
+**Pro side, and dark mode**
+
+<p align="center">
+  <img src="docs/media/pro-screens.png" alt="Six screens: the pro's new requests, earnings after fees, Stripe payouts, the customer's bookings, a review form, and dark mode" width="100%">
+</p>
+
+<details>
+<summary>All twelve screens at full size</summary>
+<br>
+<p>
+  <img src="docs/screenshots/discover.png" width="420" alt="Discover" />
+  <img src="docs/screenshots/pro-profile.png" width="420" alt="Pro profile" />
+  <img src="docs/screenshots/slot-board.png" width="420" alt="Slot board" />
+  <img src="docs/screenshots/card-hold.png" width="420" alt="Card hold" />
+  <img src="docs/screenshots/booking-requested.png" width="420" alt="Booking requested" />
+  <img src="docs/screenshots/chat.png" width="420" alt="Chat" />
+  <img src="docs/screenshots/pro-home.png" width="420" alt="Pro home" />
+  <img src="docs/screenshots/pro-request.png" width="420" alt="Pro request" />
+  <img src="docs/screenshots/pro-payouts.png" width="420" alt="Payouts" />
+  <img src="docs/screenshots/bookings.png" width="420" alt="Bookings" />
+  <img src="docs/screenshots/review.png" width="420" alt="Review" />
+  <img src="docs/screenshots/discover-dark.png" width="420" alt="Dark mode" />
+</p>
+</details>
 
 ## What makes a marketplace hard, and how this handles it
 
@@ -18,45 +77,6 @@ It runs in **demo mode with zero setup**: a built-in backend applies the same ru
 3. **Money in the wrong place.** The card is only **authorised** when the customer books (a hold). The money is **captured** when the pro completes the job, minus the platform fee, and Stripe transfers it to the pro's connected account. Declines and early cancellations release the hold. A late cancellation captures only the fee.
 4. **Trusting the client.** No app build can write a price, a status, a rating or a Stripe flag. Every money or status action is a Cloud Function, and the security rules deny everything else. Tests cover this by acting as different users.
 5. **Time zones.** Availability is defined in the pro's own zone and shown there, with the zone named. It is correct across daylight-saving changes and for 30- and 45-minute offsets. The app and the server use the same hand-worked test cases.
-
-## Screenshots
-
-Captured by the end-to-end test (`npm run screenshots` in `e2e/`) on the Flutter web build at phone size. The same code runs on iOS and Android.
-
-**Customer: choose a pro and a time, then authorise a hold.** Nothing is charged until the job is done, and the cancellation terms are shown before booking.
-
-<p>
-  <img src="docs/screenshots/pro-profile.png" width="420" alt="Pro profile with bio, services and reviews" />
-  <img src="docs/screenshots/card-hold.png" width="420" alt="Payment sheet authorising a hold of $240" />
-</p>
-
-**Waiting for the pro, then confirmed.** Every booking shows its status, the time in the pro's zone, and what is held or charged.
-
-<p>
-  <img src="docs/screenshots/booking-requested.png" width="420" alt="Booking waiting for the pro to confirm, with the card hold explained" />
-  <img src="docs/screenshots/bookings.png" width="420" alt="Upcoming bookings with status, price and unread messages" />
-</p>
-
-**Pro: requests with earnings after the fee.** The pro accepts or declines, and sees what they will receive.
-
-<p>
-  <img src="docs/screenshots/pro-home.png" width="420" alt="Pro home with earnings, new requests and next jobs" />
-  <img src="docs/screenshots/pro-request.png" width="420" alt="Booking request showing price, 10% fee and payout to the pro" />
-</p>
-
-**Stripe Connect payouts and real-time chat.**
-
-<p>
-  <img src="docs/screenshots/pro-payouts.png" width="420" alt="Account screen with Stripe account status and payout history" />
-  <img src="docs/screenshots/chat.png" width="420" alt="Chat between customer and pro" />
-</p>
-
-**Reviews and dark mode.**
-
-<p>
-  <img src="docs/screenshots/review.png" width="420" alt="Review form for a completed job" />
-  <img src="docs/screenshots/discover-dark.png" width="420" alt="Discover screen in dark mode" />
-</p>
 
 ## Features
 
@@ -134,7 +154,7 @@ Cancelling follows the same pattern. The function calls Stripe first with an ide
 | Check | What runs |
 | --- | --- |
 | `flutter analyze` and `dart format` | Lints plus `unawaited_futures`, a fixed format |
-| `flutter test` | **35 tests**: slot engine on the shared fixtures (both DST changes, a +5:45 zone), cancellation policy and money, the demo backend's rules, Firestore mappers, and widget tests of whole flows through the real router (booking, accepting, cancelling, chat, review) |
+| `flutter test` | **37 tests**: slot engine on the shared fixtures (both DST changes, a +5:45 zone), cancellation policy and money, the demo backend's rules, Firestore mappers, and widget tests of whole flows through the real router (booking, accepting, cancelling, chat, review, notification banners) |
 | `cd functions && npm test` | **48 tests on the Firestore emulator**: concurrent double booking, idempotent retries, server-side availability, payment failures freeing the slot, webhook replays and out-of-order events, decline, free and late cancellation, completion, reviews, push and dead-device cleanup, reminders, expiry, Connect onboarding, and **14 security-rules tests** acting as different users |
 | `cd e2e && npm test` | Playwright drives both sides of a booking on the web build through the accessibility tree: book, authorise, accept as the pro, chat, review, payouts, dark mode. It fails on any page error. |
 
@@ -181,7 +201,8 @@ functions/src/
   adapters.ts, ports.ts         Stripe and FCM behind small interfaces
 firestore.rules                 Security rules
 test/fixtures/slots.json        Hand-worked availability cases shared by Dart and TypeScript
-e2e/                            Playwright test of both sides on the web build
+e2e/                            Playwright test of both sides on the web build, and the README demo recording
+scripts/readme_media.py         Builds the README banner and screen strips from the test's screenshots
 ```
 
 ## Decisions and trade-offs
