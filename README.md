@@ -17,7 +17,7 @@ Customers book local pros (cleaners, handymen, dog walkers), pay in the app and 
 
 It runs in **demo mode with zero setup**: a built-in backend applies the same rules as the Cloud Functions, so you can try both sides of a booking in a minute.
 
-> This is a public sample project by Mubariz Arshad, written to show how I build marketplace apps with payments. It is not client work. All people, businesses and reviews in the demo are fictional.
+> Designed and built by Mubariz Arshad. All people, businesses and reviews in the demo are fictional.
 
 ## See it in action
 
